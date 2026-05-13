@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "945519013100",
+    "project_id": "colacero",
+    "storage_bucket": "colacero.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:945519013100:android:8a7305239b02182b8709c9",
+        "android_client_info": {
+          "package_name": "com.damb.colacero"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1aK2lnYa8i-OQr1Cp8dtOJ8lM9aC6pqo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
