@@ -9,4 +9,17 @@
     <string name="invalid_username">Not a valid username</string>
     <string name="invalid_password">Password must be >5 characters</string>
     <string name="login_failed">"Login failed"</string>
+    <string name="pedir_turno">Pedir Turno</string>
+    <string name="sucursal">Sucursal: --</string>
+    <string name="selecciona_el_tr_mite">Selecciona el trámite:</string>
+    <string name="error_al_cargar_tr_mites">Error al cargar trámites</string>
+    <string name="solicitar_turno">Solicitar Turno</string>
+    <string name="turno_registrado">¡Turno registrado!</string>
+    <string name="tu_n_mero_de_turno">Tu número de turno</string>
+    <string name="espacio">--</string>
+    <string name="estado">Estado:</string>
+    <string name="esperando">Esperando</string>
+    <string name="tr_mite">Trámite:</string>
+    <string name="te_notificaremos_cuando_sea_tu_turno">Te notificaremos cuando sea tu turno.</string>
+    <string name="error_al_registrar_el_turno_intenta_de_nuevo">Error al registrar el turno. Intenta de nuevo.</string>
 </resources>
