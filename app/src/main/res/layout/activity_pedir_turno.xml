@@ -7,14 +7,12 @@
     android:layout_height="match_parent"
     android:background="#F4F6F9">
 
-    <!-- ═══════════════════════════════════════════
-         BARRA SUPERIOR AZUL (Header + Branch Card)
-         ═══════════════════════════════════════════ -->
+    <!-- BARRA SUPERIOR AZUL (Header + Branch Card)-->
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#1A56DB"
+        android:background="@drawable/bg_blue_background"
         app:elevation="0dp">
 
         <LinearLayout
