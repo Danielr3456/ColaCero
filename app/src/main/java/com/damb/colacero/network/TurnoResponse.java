@@ -10,7 +10,7 @@ public class TurnoResponse {
     private String hora_inicio;
 
     public int getId() {return id;}
-    public String getNumero_turno() {return numero_turno;}
+    public String getNumeroTurno() {return numero_turno;}
     public String getFirebaseUid() { return firebase_uid; }
     public int    getIdSucursal()  { return id_sucursal; }
     public int    getIdTramite()   { return id_tramite; }

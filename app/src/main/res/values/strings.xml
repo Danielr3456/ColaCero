@@ -22,4 +22,7 @@
     <string name="tr_mite">Trámite:</string>
     <string name="te_notificaremos_cuando_sea_tu_turno">Te notificaremos cuando sea tu turno.</string>
     <string name="error_al_registrar_el_turno_intenta_de_nuevo">Error al registrar el turno. Intenta de nuevo.</string>
+    <string name="apertura_de_cuenta">Apertura de Cuenta</string>
+    <string name="_15_min_3_en_espera">~15 min · 3 en espera</string>
+    <string name="turno">Turno</string>
 </resources>

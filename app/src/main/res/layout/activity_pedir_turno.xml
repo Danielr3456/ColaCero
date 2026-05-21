@@ -1,210 +1,436 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- res/layout/activity_pedir_turno.xml -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5"
-    android:fillViewport="true">
+    android:background="#F4F6F9">
 
-    <LinearLayout
+    <!-- ═══════════════════════════════════════════
+         BARRA SUPERIOR AZUL (Header + Branch Card)
+         ═══════════════════════════════════════════ -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:background="#1A56DB"
+        app:elevation="0dp">
 
-        <!-- Encabezado -->
-        <TextView
-            android:id="@+id/tvTitulo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/pedir_turno"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#212121"
-            android:layout_marginBottom="4dp"/>
-
-        <TextView
-            android:id="@+id/tvSucursalNombre"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/sucursal"
-            android:textSize="14sp"
-            android:textColor="#757575"
-            android:layout_marginBottom="24dp"/>
-
-        <!-- Selector de Trámite -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/selecciona_el_tr_mite"
-            android:textSize="16sp"
-            android:textColor="#212121"
-            android:layout_marginBottom="8dp"/>
-
-        <Spinner
-            android:id="@+id/spinnerTramites"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/spinner_background"
-            android:padding="8dp"/>
-
-        <!-- ProgressBar carga de trámites -->
-        <ProgressBar
-            android:id="@+id/progressCargaTramites"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp"
-            android:visibility="gone"/>
-
-        <TextView
-            android:id="@+id/tvErrorTramites"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/error_al_cargar_tr_mites"
-            android:textColor="#D32F2F"
-            android:textSize="13sp"
-            android:layout_marginTop="4dp"
-            android:visibility="gone"/>
-
-        <!-- Botón Solicitar -->
-        <Button
-            android:id="@+id/btnSolicitarTurno"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="@string/solicitar_turno"
-            android:textSize="16sp"
-            android:backgroundTint="#1976D2"
-            android:enabled="false"/>
-
-        <!-- ProgressBar solicitud -->
-        <ProgressBar
-            android:id="@+id/progressSolicitud"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:visibility="gone"/>
-
-        <!-- Card resultado del turno -->
         <LinearLayout
-            android:id="@+id/cardTurnoResultado"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="#FFFFFF"
             android:orientation="vertical"
-            android:padding="20dp"
-            android:elevation="4dp"
-            android:visibility="gone">
+            android:paddingBottom="20dp">
 
-            <TextView
+            <!-- Toolbar: flecha atrás + nombre institución -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/turno_registrado"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#1976D2"
-                android:gravity="center"
-                android:layout_marginBottom="16dp"/>
+                android:layout_height="56dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="8dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/tu_n_mero_de_turno"
-                android:textSize="13sp"
-                android:textColor="#757575"
-                android:gravity="center"/>
+                <ImageButton
+                    android:id="@+id/btnBack"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_arrow_back_white"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Volver"/>
 
-            <TextView
-                android:id="@+id/tvNumeroTurno"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/espacio"
-                android:textSize="48sp"
-                android:textStyle="bold"
-                android:textColor="#1976D2"
-                android:gravity="center"
-                android:layout_marginVertical="8dp"/>
+                <TextView
+                    android:id="@+id/tvInstitucion"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Banco Agricola"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="4dp"/>
+            </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#E0E0E0"
-                android:layout_marginVertical="12dp"/>
-
+            <!-- ─── Tarjeta info de la sucursal ─── -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="8dp">
+                android:paddingHorizontal="16dp"
+                android:paddingTop="4dp"
+                android:gravity="center_vertical">
 
-                <TextView
+                <!-- Logo circular de la institución -->
+                <FrameLayout
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_logo_circle">
+
+                    <TextView
+                        android:id="@+id/tvLogoInicial"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:text="BA"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="#1A56DB"
+                        android:gravity="center"/>
+                </FrameLayout>
+
+                <!-- Nombre sucursal + dirección + badge -->
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/estado"
-                    android:textColor="#757575"
-                    android:textSize="14sp"/>
+                    android:orientation="vertical"
+                    android:layout_marginHorizontal="12dp">
 
-                <TextView
-                    android:id="@+id/tvEstado"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/esperando"
-                    android:textColor="#388E3C"
-                    android:textStyle="bold"
-                    android:textSize="14sp"
-                    android:gravity="end"/>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/tvNombreSucursal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Suc. Santa Elena"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFFFFF"/>
+
+                        <TextView
+                            android:id="@+id/tvTiempoEspera"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="~8 min espera"
+                            android:textSize="12sp"
+                            android:textColor="#CCE0FF"/>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvDireccion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Calle La Mascota #15"
+                        android:textSize="13sp"
+                        android:textColor="#CCE0FF"
+                        android:layout_marginTop="2dp"/>
+
+                    <!-- Badge estado: Abierta / Cerrada -->
+                    <TextView
+                        android:id="@+id/tvEstadoSucursal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Abierta"
+                        android:textSize="12sp"
+                        android:textColor="#FFFFFF"
+                        android:background="@drawable/bg_badge_abierta"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"/>
+                </LinearLayout>
             </LinearLayout>
+
+            <!-- ─── Chips de info (horario / teléfono / rating) ─── -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:paddingHorizontal="16dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/tvHorario"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Lun-Vie 8-17h"
+                        android:textSize="12sp"
+                        android:textColor="#FFFFFF"
+                        android:background="@drawable/bg_chip_info"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"/>
+
+                    <TextView
+                        android:id="@+id/tvTelefono"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="2246-0000"
+                        android:textSize="12sp"
+                        android:textColor="#FFFFFF"
+                        android:background="@drawable/bg_chip_info"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:layout_marginStart="8dp"/>
+
+                    <TextView
+                        android:id="@+id/tvRating"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="4.2 / 5 (241)"
+                        android:textSize="12sp"
+                        android:textColor="#FFFFFF"
+                        android:background="@drawable/bg_chip_info"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
+                        android:layout_marginStart="8dp"/>
+                </LinearLayout>
+            </HorizontalScrollView>
+
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- CONTENIDO SCROLLEABLE-->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <!--Encabezado sección trámites -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Tipos de Trámite"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#1A1A2E"/>
+
+                <TextView
+                    android:id="@+id/tvCantidadTramites"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0 disponibles"
+                    android:textSize="13sp"
+                    android:textColor="#6B7280"/>
+            </LinearLayout>
+
+            <!--ProgressBar cargando -->
+            <ProgressBar
+                android:id="@+id/progressCargaTramites"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:indeterminateTint="#1A56DB"
+                android:visibility="gone"/>
+
+            <!--Error al cargar -->
+            <LinearLayout
+                android:id="@+id/layoutError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="32dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvErrorTramites"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No se pudieron cargar los trámites"
+                    android:textColor="#6B7280"
+                    android:textSize="14sp"
+                    android:gravity="center"/>
+
+                <Button
+                    android:id="@+id/btnReintentar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Reintentar"
+                    android:backgroundTint="#1A56DB"/>
+            </LinearLayout>
+
+            <!--Lista de trámites-->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvTramites"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"/>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!--DIALOG/OVERLAY: turno registrado-->
+    <FrameLayout
+        android:id="@+id/overlayTurno"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:visibility="gone">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="300dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:padding="24dp"
+                android:gravity="center">
+
+                <!-- Ícono de check -->
+                <TextView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:text="✓"
+                    android:textSize="32sp"
+                    android:textColor="#FFFFFF"
+                    android:gravity="center"
+                    android:background="@drawable/bg_check_circle"/>
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/tr_mite"
-                    android:textColor="#757575"
-                    android:textSize="14sp"/>
+                    android:layout_marginTop="16dp"
+                    android:text="¡Turno Registrado!"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="#1A1A2E"/>
 
                 <TextView
-                    android:id="@+id/tvTramiteSeleccionado"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/espacio"
-                    android:textColor="#212121"
-                    android:textSize="14sp"
-                    android:gravity="end"/>
+                    android:layout_marginTop="4dp"
+                    android:text="Tu número de turno"
+                    android:textSize="13sp"
+                    android:textColor="#6B7280"/>
+
+                <TextView
+                    android:id="@+id/tvNumeroTurno"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="C-03"
+                    android:textSize="52sp"
+                    android:textStyle="bold"
+                    android:textColor="#1A56DB"
+                    android:letterSpacing="0.05"/>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#F0F0F0"
+                    android:layout_marginVertical="16dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Trámite:"
+                        android:textColor="#9CA3AF"
+                        android:textSize="13sp"/>
+
+                    <TextView
+                        android:id="@+id/tvTramiteConfirmado"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="--"
+                        android:textColor="#1A1A2E"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:gravity="end"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="6dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Estado:"
+                        android:textColor="#9CA3AF"
+                        android:textSize="13sp"/>
+
+                    <TextView
+                        android:id="@+id/tvEstadoTurno"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Esperando"
+                        android:textColor="#16A34A"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:gravity="end"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Te notificaremos cuando sea tu turno."
+                    android:textSize="12sp"
+                    android:textColor="#9CA3AF"
+                    android:gravity="center"/>
+
+                <Button
+                    android:id="@+id/btnCerrarOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="20dp"
+                    android:text="Entendido"
+                    android:textSize="15sp"
+                    android:backgroundTint="#1A56DB"
+                    app:cornerRadius="12dp"/>
+
             </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </FrameLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/te_notificaremos_cuando_sea_tu_turno"
-                android:textSize="13sp"
-                android:textColor="#757575"
-                android:gravity="center"/>
+    <!-- ProgressBar mientras se registra el turno -->
+    <FrameLayout
+        android:id="@+id/overlayLoading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#66000000"
+        android:visibility="gone">
 
-        </LinearLayout>
+        <ProgressBar
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="#FFFFFF"/>
+    </FrameLayout>
 
-        <!-- Error solicitud -->
-        <TextView
-            android:id="@+id/tvErrorSolicitud"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/error_al_registrar_el_turno_intenta_de_nuevo"
-            android:textColor="#D32F2F"
-            android:textSize="13sp"
-            android:layout_marginTop="16dp"
-            android:gravity="center"
-            android:visibility="gone"/>
-
-    </LinearLayout>
-</ScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
