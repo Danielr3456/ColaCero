@@ -10,8 +10,8 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingBottom="80dp"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:paddingBottom="100dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -77,8 +77,9 @@
                 </com.google.android.material.card.MaterialCardView>
             </RelativeLayout>
 
-            <!-- Turno Activo (Demo) -->
+            <!-- Turno Activo -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTurnoActivo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
@@ -107,7 +108,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@id/tvLabelTurnoActivo"
                         android:layout_marginTop="8dp"
-                        android:text="B-047"
+                        android:text="--"
                         android:textColor="#FFFFFF"
                         android:textSize="44sp"
                         android:textStyle="bold" />
@@ -121,9 +122,10 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvTiempoEsperaActivo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="~12 min"
+                            android:text="--"
                             android:textColor="#FFFFFF"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -137,11 +139,12 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvDetalleTurnoActivo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_below="@id/tvNumeroTurnoActivo"
                         android:layout_marginTop="12dp"
-                        android:text="Banco Agricola · Suc. Santa Elena"
+                        android:text="No hay turnos activos"
                         android:textColor="#CCE0FF"
                         android:textSize="12sp" />
                 </RelativeLayout>
@@ -171,33 +174,10 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <!-- Categoría azul -->
-                    <View
-                        android:layout_width="60dp"
-                        android:layout_height="24dp"
-                        android:background="@drawable/bg_badge_abierta"
-                        android:backgroundTint="@color/colacero_blue" />
-
-                    <View
-                        android:layout_width="60dp"
-                        android:layout_height="24dp"
-                        android:layout_marginStart="12dp"
-                        android:background="@drawable/bg_badge_abierta"
-                        android:backgroundTint="@color/accent_1" />
-
-                    <View
-                        android:layout_width="60dp"
-                        android:layout_height="24dp"
-                        android:layout_marginStart="12dp"
-                        android:background="@drawable/bg_badge_abierta"
-                        android:backgroundTint="@color/accent_3" />
-
-                    <View
-                        android:layout_width="60dp"
-                        android:layout_height="24dp"
-                        android:layout_marginStart="12dp"
-                        android:background="@drawable/bg_badge_abierta"
-                        android:backgroundTint="@color/accent_2" />
+                    <View android:layout_width="56dp" android:layout_height="24dp" android:background="@drawable/bg_badge_abierta" android:backgroundTint="@color/colacero_blue" android:layout_marginEnd="10dp"/>
+                    <View android:layout_width="56dp" android:layout_height="24dp" android:background="@drawable/bg_badge_abierta" android:backgroundTint="@color/accent_1" android:layout_marginEnd="10dp"/>
+                    <View android:layout_width="56dp" android:layout_height="24dp" android:background="@drawable/bg_badge_abierta" android:backgroundTint="@color/accent_3" android:layout_marginEnd="10dp"/>
+                    <View android:layout_width="56dp" android:layout_height="24dp" android:background="@drawable/bg_badge_abierta" android:backgroundTint="@color/accent_2" android:layout_marginEnd="10dp"/>
                 </LinearLayout>
             </HorizontalScrollView>
 
@@ -227,105 +207,66 @@
                     android:textStyle="bold" />
             </RelativeLayout>
 
-            <!-- Tarjeta Demo Accesos Rápidos -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- Contenedor dinámico para Sucursales -->
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="16dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                android:paddingHorizontal="24dp">
 
-                <LinearLayout
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvSucursales"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
+                    android:nestedScrollingEnabled="false"
+                    android:visibility="visible"
+                    tools:listitem="@layout/item_sucursal_favorita" />
 
-                    <FrameLayout
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/bg_logo_circle"
-                        android:backgroundTint="@color/accent_bg_0">
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:visibility="gone" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="BA"
-                            android:textColor="@color/colacero_blue"
-                            android:textStyle="bold" />
-                    </FrameLayout>
+                <LinearLayout
+                    android:id="@+id/layoutError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="24dp"
+                    android:visibility="gone">
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Banco Agricola"
-                            android:textColor="@color/text_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Suc. Santa Elena"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_badge_abierta"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="2dp"
-                            android:text="Abierta"
-                            android:textColor="#FFFFFF"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tvError"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:orientation="vertical">
+                        android:text="No se pudieron cargar las sucursales"
+                        android:textColor="@color/text_secondary"
+                        android:gravity="center" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="~8 min"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="espera"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="10sp" />
-                    </LinearLayout>
+                    <Button
+                        android:id="@+id/btnReintentar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Reintentar"
+                        app:cornerRadius="8dp" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Navigation Mockup -->
+    <!-- Bottom Navigation -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="80dp"
         android:layout_gravity="bottom"
         app:cardCornerRadius="0dp"
-        app:cardElevation="16dp">
+        app:cardElevation="16dp"
+        app:cardBackgroundColor="#FFFFFF">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -339,8 +280,8 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="vertical">
-                <View android:layout_width="24dp" android:layout_height="24dp" android:background="@color/colacero_blue"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Inicio" android:textSize="10sp" android:textColor="@color/colacero_blue"/>
+                <View android:layout_width="24dp" android:layout_height="4dp" android:background="@color/colacero_blue" android:layout_marginBottom="8dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Inicio" android:textColor="@color/colacero_blue" android:textSize="12sp" android:textStyle="bold"/>
             </LinearLayout>
 
             <LinearLayout
@@ -349,8 +290,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="vertical">
-                <View android:layout_width="24dp" android:layout_height="24dp" android:background="@color/text_hint"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mapa" android:textSize="10sp" android:textColor="@color/text_hint"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mapa" android:textColor="@color/text_hint" android:textSize="12sp"/>
             </LinearLayout>
 
             <LinearLayout
@@ -359,8 +299,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="vertical">
-                <View android:layout_width="24dp" android:layout_height="24dp" android:background="@color/text_hint"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Historial" android:textSize="10sp" android:textColor="@color/text_hint"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Historial" android:textColor="@color/text_hint" android:textSize="12sp"/>
             </LinearLayout>
 
             <LinearLayout
@@ -369,8 +308,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="vertical">
-                <View android:layout_width="24dp" android:layout_height="24dp" android:background="@color/text_hint"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ajustes" android:textSize="10sp" android:textColor="@color/text_hint"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ajustes" android:textColor="@color/text_hint" android:textSize="12sp"/>
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

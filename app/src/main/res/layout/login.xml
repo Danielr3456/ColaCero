@@ -11,7 +11,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Header con fondo azul y logo -->
+        <!-- ═══════════════════════════════════════
+             HEADER AZUL
+             ═══════════════════════════════════════ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="280dp"
@@ -53,7 +55,9 @@
                 android:textSize="16sp" />
         </LinearLayout>
 
-        <!-- Formulario de Login -->
+        <!-- ═══════════════════════════════════════
+             FORMULARIO
+             ═══════════════════════════════════════ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -61,7 +65,7 @@
             android:padding="24dp">
 
             <TextView
-                android:layout_width="300sp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Bienvenido"
                 android:textColor="#1A1A2E"
@@ -69,19 +73,25 @@
                 android:textStyle="bold" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="@string/ingresa_tus_credenciales_para_continuar"
+                android:text="Ingresa tus credenciales para continuar"
                 android:textColor="#6B7280"
                 android:textSize="14sp" />
 
-            <!-- Campo Documento -->
+            <!-- ─── Campo Email ───────────────────────────────── -->
+            <!--
+                ID: etDocumento
+                Se mantiene el mismo ID que el XML original para que
+                LoginActivity.java lo encuentre sin cambios.
+                Solo se actualizan el hint y el inputType.
+            -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Numero de Documento (DUI / Pasaporte)"
+                android:text="Correo Electrónico"
                 android:textColor="#6B7280"
                 android:textSize="12sp" />
 
@@ -101,17 +111,17 @@
                     android:id="@+id/etDocumento"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Ej. 01234567-8"
-                    android:inputType="text"
+                    android:hint="Ej. usuario@correo.com"
+                    android:inputType="textEmailAddress"
                     android:padding="16dp" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Campo Contraseña -->
+            <!-- ─── Campo Contraseña ──────────────────────────── -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Contrasena"
+                android:text="Contraseña"
                 android:textColor="#6B7280"
                 android:textSize="12sp" />
 
@@ -132,34 +142,60 @@
                     android:id="@+id/etPassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint=".........."
+                    android:hint="Mínimo 6 caracteres"
                     android:inputType="textPassword"
                     android:padding="16dp" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- ─── Olvidé mi contraseña ──────────────────────── -->
             <TextView
                 android:id="@+id/tvForgotPassword"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="12dp"
-                android:text="Olvidaste tu contrasena?"
+                android:text="¿Olvidaste tu contraseña?"
                 android:textColor="#1A56DB"
                 android:textSize="14sp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLogin"
+            <!-- ─── Botón Iniciar Sesión ──────────────────────── -->
+            <!--
+                El ViewModel pone enabled=false y text="" durante LOADING.
+                El ProgressBar superpuesto indica visualmente el estado.
+            -->
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="24dp"
-                android:text="Iniciar Sesion"
-                android:textAllCaps="false"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                app:backgroundTint="#1A56DB"
-                app:cornerRadius="24dp" />
+                android:layout_marginTop="24dp">
 
-            <!-- Separador "o" -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLogin"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="Iniciar Sesión"
+                    android:textAllCaps="false"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#1A56DB"
+                    app:cornerRadius="24dp" />
+
+                <!--
+                    ProgressBar dentro del botón.
+                    LoginActivity lo muestra/oculta con:
+                        progressBar.setVisibility(View.VISIBLE / View.GONE)
+                    ID: progressBar  ← lo busca LoginActivity.java
+                -->
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="#FFFFFF"
+                    android:visibility="gone" />
+
+            </FrameLayout>
+
+            <!-- ─── Separador "o" ─────────────────────────────── -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -187,7 +223,10 @@
                     android:background="#E5E7EB" />
             </LinearLayout>
 
-            <!-- Footer Registro -->
+            <!-- ─── Ir a registro ─────────────────────────────── -->
+            <!--
+                ID: tvRegister  ← lo busca LoginActivity.java
+            -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -198,7 +237,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No tienes cuenta? "
+                    android:text="¿No tienes cuenta? "
                     android:textColor="#6B7280"
                     android:textSize="14sp" />
 
@@ -206,7 +245,7 @@
                     android:id="@+id/tvRegister"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Registrate aqui"
+                    android:text="Regístrate aquí"
                     android:textColor="#1A56DB"
                     android:textSize="14sp"
                     android:textStyle="bold" />

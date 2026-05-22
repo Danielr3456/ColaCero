@@ -17,10 +17,10 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.damb.colacero.R;
 import com.damb.colacero.network.ColaCeroApiService;
-import com.damb.colacero.network.PedirTurnoRequest;
+import com.damb.colacero.network.dto.PedirTurnoRequest;
 import com.damb.colacero.RetrofitClient;
-import com.damb.colacero.network.Tramite;
-import com.damb.colacero.network.TurnoResponse;
+import com.damb.colacero.network.dto.Tramite;
+import com.damb.colacero.network.dto.TurnoResponse;
 
 import java.util.ArrayList;
 import java.util.List;

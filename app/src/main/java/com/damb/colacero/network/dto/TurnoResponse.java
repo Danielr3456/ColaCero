@@ -1,4 +1,4 @@
-package com.damb.colacero.network;
+package com.damb.colacero.network.dto;
 
 public class TurnoResponse {
     private int id;

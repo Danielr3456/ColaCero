@@ -13,7 +13,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.damb.colacero.R;
-import com.damb.colacero.network.Tramite;
+import com.damb.colacero.network.dto.Tramite;
 
 import java.util.List;
 

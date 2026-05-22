@@ -12,7 +12,7 @@ import okhttp3.logging.HttpLoggingInterceptor;
 public class RetrofitClient {
     private static Retrofit retrofit = null;
 
-    private static final String BASE_URL="https://colacero-backend.onrender.com/";
+    private static final String BASE_URL="https://colacero-backend.onrender.com/api/";
     private static RetrofitClient instance;
     private final ColaCeroApiService apiService;
 

@@ -11,7 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class activity_pantalla_publica extends AppCompatActivity {
 
-    @Override
+    /*@Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
@@ -29,5 +29,5 @@ public class activity_pantalla_publica extends AppCompatActivity {
 
         handler.post(actualizarTurnos);
 
-    }
+    }*/
 }
