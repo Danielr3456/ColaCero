@@ -20,12 +20,15 @@ public class UsuarioRequest {
     private final String  rol;
     private final Integer id_sucursal; // null para clientes
 
-    /** Constructor para clientes (sin sucursal asignada). */
+    /**
+     * Constructor para login (solo sincroniza uid, email y nombre).
+     * No envia rol ni id_sucursal para evitar sobrescribir datos del admin.
+     */
     public UsuarioRequest(String uid, String email, String nombre) {
         this.uid         = uid;
         this.email       = email;
         this.nombre      = nombre;
-        this.rol         = "cliente";
+        this.rol         = null;
         this.id_sucursal = null;
     }
 

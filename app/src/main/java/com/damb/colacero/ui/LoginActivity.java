@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.damb.colacero.R;
+import com.damb.colacero.network.dto.UsuarioResponse;
 import com.damb.colacero.util.Resource;
 import com.damb.colacero.viewmodel.AuthViewModel;
 
@@ -85,7 +86,14 @@ public class LoginActivity extends AppCompatActivity {
                     break;
                 case SUCCESS:
                     mostrarCargando(false);
-                    irAMainActivity();
+                    // Redirige segun el rol devuelto por la API
+                    UsuarioResponse usuario = resource.data;
+                    String rol = (usuario != null) ? usuario.getRol() : "";
+                    if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
+                        irAAdminDashboard(usuario);
+                    } else {
+                        irAMainActivity();
+                    }
                     break;
                 case ERROR:
                     mostrarCargando(false);
@@ -141,6 +149,18 @@ public class LoginActivity extends AppCompatActivity {
     private void irAMainActivity() {
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private void irAAdminDashboard(UsuarioResponse usuario) {
+        Intent intent = new Intent(this, AdminDashboardActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        // Pasa el nombre y la sucursal al dashboard
+        intent.putExtra("nombre_sucursal", usuario.getNombre());
+        if (usuario.getIdSucursal() != null) {
+            intent.putExtra("id_sucursal", usuario.getIdSucursal());
+        }
         startActivity(intent);
         finish();
     }

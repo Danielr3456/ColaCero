@@ -142,8 +142,9 @@ public class AuthRepository {
     }
 
     /**
-     * POST /usuarios con nombre explícito.
-     * Usado en el flujo de REGISTRO (acabamos de guardar el nombre).
+     * POST /usuarios con nombre explicito.
+     * Si el POST falla (ej. usuario ya existe y el backend no hace upsert),
+     * se hace fallback a GET /usuarios para buscar al usuario por firebase_uid.
      */
     private void sincronizarUsuarioConApi(FirebaseUser user,
                                           String nombre,
@@ -157,18 +158,53 @@ public class AuthRepository {
                 if (response.isSuccessful() && response.body() != null) {
                     result.setValue(Resource.success(response.body()));
                 } else {
-                    result.setValue(Resource.error(
-                            "Cuenta creada, pero error al sincronizar perfil (código " + response.code() + "). " +
-                                    "Intenta iniciar sesión."
-                    ));
+                    // POST fallo, intentar obtener datos del usuario existente
+                    buscarUsuarioPorUid(user.getUid(), result);
                 }
             }
 
             @Override
             public void onFailure(Call<UsuarioResponse> call, Throwable t) {
+                // Sin conexion al POST, intentar GET como fallback
+                buscarUsuarioPorUid(user.getUid(), result);
+            }
+        });
+    }
+
+    /**
+     * Fallback: busca al usuario en GET /usuarios filtrando por firebase_uid.
+     * Se usa cuando POST /usuarios falla (ej. el usuario ya existe en la BD).
+     */
+    private void buscarUsuarioPorUid(String uid,
+                                     MutableLiveData<Resource<UsuarioResponse>> result) {
+
+        api.getUsuarios().enqueue(new Callback<java.util.List<UsuarioResponse>>() {
+            @Override
+            public void onResponse(Call<java.util.List<UsuarioResponse>> call,
+                                   Response<java.util.List<UsuarioResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    // Buscar el usuario que coincida con el uid de Firebase
+                    for (UsuarioResponse u : response.body()) {
+                        if (uid.equals(u.getFirebaseUid())) {
+                            result.setValue(Resource.success(u));
+                            return;
+                        }
+                    }
+                    // No se encontro el usuario en la BD
+                    result.setValue(Resource.error(
+                            "Tu cuenta no esta registrada en el sistema. Contacta al administrador."
+                    ));
+                } else {
+                    result.setValue(Resource.error(
+                            "Error al obtener datos del perfil (codigo " + response.code() + ")."
+                    ));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<java.util.List<UsuarioResponse>> call, Throwable t) {
                 result.setValue(Resource.error(
-                        "Cuenta creada, pero sin conexión para sincronizar. " +
-                                "Intenta iniciar sesión."
+                        "Sin conexion al servidor. Verifica tu red e intenta de nuevo."
                 ));
             }
         });

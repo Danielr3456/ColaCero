@@ -1,5 +1,7 @@
 package com.damb.colacero.network;
 
+import com.damb.colacero.network.dto.Caja;
+import com.damb.colacero.network.dto.CajaRequest;
 import com.damb.colacero.network.dto.Sucursal;
 import com.damb.colacero.network.dto.Tramite;
 import com.damb.colacero.network.dto.UsuarioRequest;
@@ -11,9 +13,11 @@ import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 
 public interface ColaCeroApiService {
@@ -80,6 +84,30 @@ public interface ColaCeroApiService {
     /** PATCH /turnos/finalizar/:id — cierra el turno */
     @PATCH("turnos/finalizar/{id}")
     Call<Void> finalizarTurno(@Path("id") int idTurno);
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // F. Cajas (Admin)
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    /** GET /cajas — lista todas las cajas */
+    @GET("cajas")
+    Call<List<Caja>> getCajas();
+
+    /** GET /cajas/sucursal/:id — cajas de una sucursal específica */
+    @GET("cajas/sucursal/{id}")
+    Call<List<Caja>> getCajasPorSucursal(@Path("id") int idSucursal);
+
+    /** POST /cajas — crea una caja nueva */
+    @POST("cajas")
+    Call<Caja> crearCaja(@Body CajaRequest request);
+
+    /** PUT /cajas/:id — actualiza una caja existente */
+    @PUT("cajas/{id}")
+    Call<Caja> actualizarCaja(@Path("id") int idCaja, @Body CajaRequest request);
+
+    /** DELETE /cajas/:id — elimina una caja */
+    @DELETE("cajas/{id}")
+    Call<Void> eliminarCaja(@Path("id") int idCaja);
 
     // ─── Inner DTO para PATCH atender-siguiente ───────────────────────────────
     class AtenderRequest {

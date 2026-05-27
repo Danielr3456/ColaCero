@@ -51,9 +51,5 @@
     <color name="warning_light">#FEF3C7</color>
     <color name="destructive">#EF4444</color>
     <color name="destructive_light">#FEE2E2</color>
-
-    <color name="text_primary">#1F2937</color>
-    <color name="text_secondary">#6B7280</color>
-    <color name="white">#FFFFFF</color>
     <color name="white_transparent">#1AFFFFFF</color>
 </resources>

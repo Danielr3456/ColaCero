@@ -36,6 +36,18 @@
             android:name=".ui.RegisterActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.PedirTurnoActivity"
+            android:exported="false" />
+
+        <!-- Admin -->
+        <activity
+            android:name=".ui.AdminDashboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.GestionCajasActivity"
+            android:exported="false" />
 
     </application>
 
