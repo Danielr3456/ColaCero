@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- res/values/colors.xml  — añade estos colores a tu archivo existente -->
 <resources>
     <!-- Primarios ColaCero -->
     <color name="colacero_blue">#1A56DB</color>
@@ -39,4 +38,22 @@
     <color name="accent_bg_3">#FEE2E2</color>
     <color name="accent_bg_4">#EDE9FE</color>
     <color name="accent_bg_5">#CFFAFE</color>
+
+    <color name="white">#FFFFFF</color>
+
+    <color name="background_color">#F5F7FA</color>
+
+    <color name="primary_dark">#1A368F</color> <color name="primary">#2B52D0</color>      <color name="primary_light">#EAEFFF</color>
+
+    <color name="success">#10B981</color>
+    <color name="success_light">#E1FDEB</color>
+    <color name="warning">#F59E0B</color>
+    <color name="warning_light">#FEF3C7</color>
+    <color name="destructive">#EF4444</color>
+    <color name="destructive_light">#FEE2E2</color>
+
+    <color name="text_primary">#1F2937</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="white">#FFFFFF</color>
+    <color name="white_transparent">#1AFFFFFF</color>
 </resources>
