@@ -40,7 +40,7 @@ public interface ColaCeroApiService {
 
     /**
      * POST /usuarios — crea o actualiza al usuario en la BD relacional.
-     * Se llama justo después del login exitoso con Firebase Auth.
+     * Solo usar para REGISTRO de nuevos usuarios.
      */
     @POST("usuarios")
     Call<UsuarioResponse> registrarOActualizarUsuario(@Body UsuarioRequest request);
@@ -48,6 +48,10 @@ public interface ColaCeroApiService {
     /** GET /usuarios — lista todos los usuarios (uso admin) */
     @GET("usuarios")
     Call<List<UsuarioResponse>> getUsuarios();
+
+    /** GET /usuarios/:uid — obtiene un usuario por su firebase_uid (para login) */
+    @GET("usuarios/{uid}")
+    Call<UsuarioResponse> getUsuarioPorUid(@Path("uid") String firebaseUid);
 
     // ═══════════════════════════════════════════════════════════════════════════
     // C. Trámites
@@ -88,10 +92,6 @@ public interface ColaCeroApiService {
     // ═══════════════════════════════════════════════════════════════════════════
     // F. Cajas (Admin)
     // ═══════════════════════════════════════════════════════════════════════════
-
-    /** GET /cajas — lista todas las cajas */
-    @GET("cajas")
-    Call<List<Caja>> getCajas();
 
     /** GET /cajas/sucursal/:id — cajas de una sucursal específica */
     @GET("cajas/sucursal/{id}")

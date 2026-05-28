@@ -95,7 +95,7 @@ public class CajaAdapter extends RecyclerView.Adapter<CajaAdapter.CajaViewHolder
         }
 
         void bind(Caja caja) {
-            tvNombreCaja.setText("Caja " + caja.getNumeroCaja());
+            tvNombreCaja.setText(caja.getNombre());
             tvIdCaja.setText("ID: " + caja.getId());
 
             boolean activa = "ACTIVA".equalsIgnoreCase(caja.getEstado());

@@ -3,12 +3,12 @@ package com.damb.colacero.network.dto;
 import com.google.gson.annotations.SerializedName;
 
 /**
- * DTO que mapea la respuesta del endpoint GET /cajas.
+ * DTO que mapea la respuesta del endpoint GET /cajas/sucursal/:id.
  *
  * Campos que devuelve la API:
  * {
  *   "id": 1,
- *   "numero_caja": 1,
+ *   "nombre": "Caja General",
  *   "id_sucursal": 2,
  *   "estado": "ACTIVA"
  * }
@@ -17,23 +17,31 @@ public class Caja {
 
     private int    id;
 
-    @SerializedName("numero_caja")
-    private int    numeroCaja;
+    private String nombre;
 
     @SerializedName("id_sucursal")
     private int    idSucursal;
 
     private String estado;
 
-    // ─── Getters ──────────────────────────────────────────────────────────────
+    // Constructor vacio para Gson
+    public Caja() {}
 
+    // Constructor para crear nueva caja
+    public Caja(String nombre, int idSucursal, String estado) {
+        this.nombre     = nombre;
+        this.idSucursal = idSucursal;
+        this.estado     = estado;
+    }
+
+    // Getters
     public int    getId()         { return id; }
-    public int    getNumeroCaja() { return numeroCaja; }
+    public String getNombre()     { return nombre; }
     public int    getIdSucursal() { return idSucursal; }
     public String getEstado()     { return estado; }
 
-    // ─── Setters (usados por el Adapter al editar localmente) ────────────────
-
-    public void setEstado(String estado)         { this.estado = estado; }
-    public void setNumeroCaja(int numeroCaja)     { this.numeroCaja = numeroCaja; }
+    // Setters
+    public void setId(int id)              { this.id = id; }
+    public void setNombre(String nombre)   { this.nombre = nombre; }
+    public void setEstado(String estado)   { this.estado = estado; }
 }

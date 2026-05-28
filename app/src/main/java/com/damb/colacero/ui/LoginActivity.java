@@ -17,7 +17,9 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.damb.colacero.R;
 import com.damb.colacero.network.dto.UsuarioResponse;
 import com.damb.colacero.util.Resource;
+import com.damb.colacero.util.SessionManager;
 import com.damb.colacero.viewmodel.AuthViewModel;
+import com.google.firebase.auth.FirebaseAuth;
 
 /**
  * LoginActivity — solo gestiona la UI.
@@ -50,11 +52,24 @@ public class LoginActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
-        // Si ya hay sesión activa, saltar directo a MainActivity
-       /* if (viewModel.haySessionActiva()) {
-            irAMainActivity();
+        // Si ya hay sesión activa, saltar al dashboard correspondiente
+        SessionManager session = new SessionManager(this);
+        if (viewModel.haySessionActiva() && session.getUid() != null) {
+            String rol = session.getRol();
+            if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
+                Intent intent = new Intent(this, AdminDashboardActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                intent.putExtra("id_sucursal", session.getSucursalId());
+                if (FirebaseAuth.getInstance().getCurrentUser() != null) {
+                    intent.putExtra("nombre_sucursal", FirebaseAuth.getInstance().getCurrentUser().getDisplayName());
+                }
+                startActivity(intent);
+                finish();
+            } else {
+                irAMainActivity();
+            }
             return;
-        }*/
+        }
 
         setContentView(R.layout.login);
         bindViews();
@@ -88,6 +103,14 @@ public class LoginActivity extends AppCompatActivity {
                     mostrarCargando(false);
                     // Redirige segun el rol devuelto por la API
                     UsuarioResponse usuario = resource.data;
+                    if (usuario != null) {
+                        SessionManager sessionManager = new SessionManager(LoginActivity.this);
+                        sessionManager.setUid(usuario.getFirebaseUid());
+                        sessionManager.setRol(usuario.getRol());
+                        if (usuario.getIdSucursal() != null) {
+                            sessionManager.setSucursalId(usuario.getIdSucursal());
+                        }
+                    }
                     String rol = (usuario != null) ? usuario.getRol() : "";
                     if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
                         irAAdminDashboard(usuario);

@@ -24,9 +24,9 @@ import com.damb.colacero.viewmodel.CajaViewModel;
  * GestionCajasActivity — pantalla CRUD de tipos de cajas.
  *
  * Flujo:
- *  - Al entrar carga la lista de cajas desde la API
- *  - Boton "Agregar" muestra un panel inline (CardView) para crear una caja
- *  - Cada item tiene botones: toggle estado, editar (abre panel edicion) y eliminar
+ *  - Al entrar carga la lista de cajas de la sucursal desde la API
+ *  - Boton "Agregar" muestra un panel inline para crear una caja
+ *  - Cada item tiene botones: toggle estado, editar y eliminar
  */
 public class GestionCajasActivity extends AppCompatActivity
         implements CajaAdapter.OnCajaActionListener {
@@ -34,7 +34,7 @@ public class GestionCajasActivity extends AppCompatActivity
     // ID de la sucursal que viene del Intent del dashboard
     private int idSucursal;
 
-    //Views
+    // Views
     private RecyclerView   rvCajas;
     private ProgressBar    progressBar;
     private LinearLayout   layoutError;
@@ -79,6 +79,9 @@ public class GestionCajasActivity extends AppCompatActivity
         configurarRecyclerView();
         observarViewModel();
         configurarListeners();
+
+        // Carga las cajas de esta sucursal
+        viewModel.setSucursalYCargar(idSucursal);
     }
 
     // Inicializacion
@@ -163,7 +166,7 @@ public class GestionCajasActivity extends AppCompatActivity
                     ocultarPanelCrear();
                     ocultarPanelEditar();
                     Toast.makeText(this, "Guardado correctamente", Toast.LENGTH_SHORT).show();
-                    viewModel.cargarCajas(); // refresca la lista
+                    viewModel.cargarCajas();
                     break;
 
                 case ERROR:
@@ -242,17 +245,7 @@ public class GestionCajasActivity extends AppCompatActivity
             return;
         }
 
-        // numero_caja se deriva del nombre ingresado (ej. "5" si el admin escribe "5")
-        // Si el admin escribe un texto libre, se usa el proximo numero disponible
-        int numeroCaja;
-        try {
-            numeroCaja = Integer.parseInt(nombre);
-        } catch (NumberFormatException e) {
-            // Si no es un numero se usa el size + 1 como siguiente numero
-            numeroCaja = adapter.getCajas().size() + 1;
-        }
-
-        viewModel.crearCaja(numeroCaja, idSucursal);
+        viewModel.crearCaja(nombre);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -261,7 +254,7 @@ public class GestionCajasActivity extends AppCompatActivity
 
     private void mostrarPanelEditar(Caja caja) {
         cajaEnEdicion = caja;
-        etEditarCaja.setText(String.valueOf(caja.getNumeroCaja()));
+        etEditarCaja.setText(caja.getNombre());
         panelEditar.setVisibility(View.VISIBLE);
         ocultarPanelCrear();
         etEditarCaja.requestFocus();
@@ -283,18 +276,9 @@ public class GestionCajasActivity extends AppCompatActivity
             return;
         }
 
-        int nuevoNumero;
-        try {
-            nuevoNumero = Integer.parseInt(nombre);
-        } catch (NumberFormatException e) {
-            etEditarCaja.setError("Debe ser un numero de caja valido");
-            return;
-        }
-
         viewModel.actualizarCaja(
                 cajaEnEdicion.getId(),
-                nuevoNumero,
-                cajaEnEdicion.getIdSucursal(),
+                nombre,
                 cajaEnEdicion.getEstado()
         );
     }
@@ -306,7 +290,7 @@ public class GestionCajasActivity extends AppCompatActivity
     @Override
     public void onToggleEstado(Caja caja) {
         String nuevoEstado = "ACTIVA".equalsIgnoreCase(caja.getEstado()) ? "INACTIVA" : "ACTIVA";
-        viewModel.cambiarEstado(caja.getId(), caja.getNumeroCaja(), caja.getIdSucursal(), nuevoEstado);
+        viewModel.cambiarEstado(caja.getId(), caja.getNombre(), nuevoEstado);
     }
 
     @Override
@@ -319,7 +303,7 @@ public class GestionCajasActivity extends AppCompatActivity
         // Confirmacion antes de eliminar
         new AlertDialog.Builder(this)
                 .setTitle("Eliminar caja")
-                .setMessage("Esta seguro que desea eliminar la Caja " + caja.getNumeroCaja() + "?")
+                .setMessage("Esta seguro que desea eliminar " + caja.getNombre() + "?")
                 .setPositiveButton("Eliminar", (dialog, which) -> viewModel.eliminarCaja(caja.getId()))
                 .setNegativeButton("Cancelar", null)
                 .show();

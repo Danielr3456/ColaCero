@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.damb.colacero.R;
 import com.damb.colacero.repository.AuthRepository;
+import com.damb.colacero.util.SessionManager;
 
 import java.util.Arrays;
 import java.util.List;
@@ -130,7 +131,8 @@ public class AdminDashboardActivity extends AppCompatActivity
 
     private void configurarListeners() {
         btnLogout.setOnClickListener(v -> {
-            // Cierra sesion en Firebase y regresa al Login
+            // Cierra sesion local y en Firebase, y regresa al Login
+            new SessionManager(this).clear();
             AuthRepository.getInstance().cerrarSesion();
             Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

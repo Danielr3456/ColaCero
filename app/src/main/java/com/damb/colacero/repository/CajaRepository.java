@@ -36,15 +36,15 @@ public class CajaRepository {
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // GET /cajas
+    // GET /cajas/sucursal/:id
     // ═══════════════════════════════════════════════════════════════════════════
 
-    /** Obtiene la lista completa de cajas. */
-    public LiveData<Resource<List<Caja>>> getCajas() {
+    /** Obtiene las cajas de una sucursal especifica. */
+    public LiveData<Resource<List<Caja>>> getCajasPorSucursal(int idSucursal) {
         MutableLiveData<Resource<List<Caja>>> result = new MutableLiveData<>();
         result.setValue(Resource.loading());
 
-        api.getCajas().enqueue(new Callback<List<Caja>>() {
+        api.getCajasPorSucursal(idSucursal).enqueue(new Callback<List<Caja>>() {
             @Override
             public void onResponse(Call<List<Caja>> call, Response<List<Caja>> response) {
                 if (response.isSuccessful() && response.body() != null) {
@@ -99,7 +99,7 @@ public class CajaRepository {
     // PUT /cajas/:id
     // ═══════════════════════════════════════════════════════════════════════════
 
-    /** Actualiza el numero de caja. */
+    /** Actualiza una caja existente. */
     public LiveData<Resource<Caja>> actualizarCaja(int idCaja, CajaRequest request) {
         MutableLiveData<Resource<Caja>> result = new MutableLiveData<>();
         result.setValue(Resource.loading());
@@ -156,12 +156,12 @@ public class CajaRepository {
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // PATCH estado — reutiliza PUT con el mismo body cambiando estado
+    // Cambio de estado — reutiliza PUT
     // ═══════════════════════════════════════════════════════════════════════════
 
     /** Cambia el estado de una caja (ACTIVA <-> INACTIVA). */
-    public LiveData<Resource<Caja>> cambiarEstado(int idCaja, int numeroCaja, int idSucursal, String nuevoEstado) {
-        CajaRequest request = new CajaRequest(numeroCaja, idSucursal, nuevoEstado);
+    public LiveData<Resource<Caja>> cambiarEstado(int idCaja, String nombre, String nuevoEstado) {
+        CajaRequest request = new CajaRequest(nombre, 0, nuevoEstado);
         return actualizarCaja(idCaja, request);
     }
 }

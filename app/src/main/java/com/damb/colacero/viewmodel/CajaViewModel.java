@@ -20,14 +20,17 @@ public class CajaViewModel extends ViewModel {
 
     private final CajaRepository repository = CajaRepository.getInstance();
 
-    // Trigger para recargar la lista
-    private final MutableLiveData<Boolean> recargarTrigger = new MutableLiveData<>();
+    // ID de la sucursal que se esta gestionando
+    private int idSucursal = 1;
+
+    // Trigger para recargar la lista (envia el idSucursal)
+    private final MutableLiveData<Integer> recargarTrigger = new MutableLiveData<>();
 
     // Lista de cajas — se actualiza cada vez que recargarTrigger emite
     public final LiveData<Resource<List<Caja>>> cajas =
-            Transformations.switchMap(recargarTrigger, trigger -> repository.getCajas());
+            Transformations.switchMap(recargarTrigger, id -> repository.getCajasPorSucursal(id));
 
-    // Resultado de operaciones individuales (crear, actualizar, eliminar, cambiar estado)
+    // Resultado de operaciones individuales (crear, actualizar, cambiar estado)
     private final MutableLiveData<LiveData<Resource<Caja>>>   _operacionCaja   = new MutableLiveData<>();
     private final MutableLiveData<LiveData<Resource<Void>>>   _operacionDelete = new MutableLiveData<>();
 
@@ -37,27 +40,30 @@ public class CajaViewModel extends ViewModel {
     public final LiveData<Resource<Void>> resultadoEliminar =
             Transformations.switchMap(_operacionDelete, liveData -> liveData);
 
-    public CajaViewModel() {
-        cargarCajas();
-    }
-
     // ═══════════════════════════════════════════════════════════════════════════
     // Acciones publicas
     // ═══════════════════════════════════════════════════════════════════════════
 
-    public void cargarCajas() {
-        recargarTrigger.setValue(true);
+    /** Establece la sucursal y carga las cajas. */
+    public void setSucursalYCargar(int idSucursal) {
+        this.idSucursal = idSucursal;
+        cargarCajas();
     }
 
-    /** Crea una nueva caja con el numero dado en la sucursal especificada. */
-    public void crearCaja(int numeroCaja, int idSucursal) {
-        CajaRequest request = new CajaRequest(numeroCaja, idSucursal, "ACTIVA");
+    /** Recarga la lista de cajas de la sucursal actual. */
+    public void cargarCajas() {
+        recargarTrigger.setValue(idSucursal);
+    }
+
+    /** Crea una nueva caja con el nombre dado en la sucursal actual. */
+    public void crearCaja(String nombre) {
+        CajaRequest request = new CajaRequest(nombre, idSucursal, "ACTIVA");
         _operacionCaja.setValue(repository.crearCaja(request));
     }
 
-    /** Actualiza solo el numero de caja (nombre) de una caja existente. */
-    public void actualizarCaja(int idCaja, int nuevoNumero, int idSucursal, String estadoActual) {
-        CajaRequest request = new CajaRequest(nuevoNumero, idSucursal, estadoActual);
+    /** Actualiza el nombre de una caja existente. */
+    public void actualizarCaja(int idCaja, String nuevoNombre, String estadoActual) {
+        CajaRequest request = new CajaRequest(nuevoNombre, idSucursal, estadoActual);
         _operacionCaja.setValue(repository.actualizarCaja(idCaja, request));
     }
 
@@ -67,9 +73,9 @@ public class CajaViewModel extends ViewModel {
     }
 
     /** Cambia el estado de una caja entre ACTIVA e INACTIVA. */
-    public void cambiarEstado(int idCaja, int numeroCaja, int idSucursal, String nuevoEstado) {
+    public void cambiarEstado(int idCaja, String nombre, String nuevoEstado) {
         _operacionCaja.setValue(
-                repository.cambiarEstado(idCaja, numeroCaja, idSucursal, nuevoEstado)
+                repository.cambiarEstado(idCaja, nombre, nuevoEstado)
         );
     }
 }

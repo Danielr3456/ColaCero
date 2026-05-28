@@ -7,23 +7,22 @@ import com.google.gson.annotations.SerializedName;
  *
  * Body enviado al API:
  * {
- *   "numero_caja": 5,
+ *   "nombre": "Caja General",
  *   "id_sucursal": 2,
  *   "estado": "ACTIVA"
  * }
  */
 public class CajaRequest {
 
-    @SerializedName("numero_caja")
-    private final int    numeroCaja;
+    private final String nombre;
 
     @SerializedName("id_sucursal")
     private final int    idSucursal;
 
     private final String estado;
 
-    public CajaRequest(int numeroCaja, int idSucursal, String estado) {
-        this.numeroCaja = numeroCaja;
+    public CajaRequest(String nombre, int idSucursal, String estado) {
+        this.nombre     = nombre;
         this.idSucursal = idSucursal;
         this.estado     = estado;
     }

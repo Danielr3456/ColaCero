@@ -143,8 +143,8 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
          *  intent.putExtra("estado",          "Abierta");        // "Abierta" | "Cerrada"
          *  intent.putExtra("tiempo_espera",   "~8 min espera");
          */
-        idSucursal = getIntent().getIntExtra("idSucursal", -1);
-        nombreSucursal = getIntent().getStringExtra("nombreSucursal") != null
+        idSucursal = getIntent().getIntExtra("id_sucursal", -1);
+        nombreSucursal = getIntent().getStringExtra("nombre_sucursal") != null
                 ? getIntent().getStringExtra("nombre_sucursal") : "Sucursal";
 
         String institucion = getIntent().getStringExtra("institucion");

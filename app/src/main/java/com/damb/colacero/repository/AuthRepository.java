@@ -42,7 +42,7 @@ public class AuthRepository {
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // LOGIN: Firebase signIn → POST /usuarios
+    // LOGIN: Firebase signIn → GET /usuarios/:uid
     // ═══════════════════════════════════════════════════════════════════════════
 
     public LiveData<Resource<UsuarioResponse>> login(String email, String password) {
@@ -56,7 +56,8 @@ public class AuthRepository {
                         result.setValue(Resource.error("No se pudo obtener el usuario de Firebase."));
                         return;
                     }
-                    sincronizarUsuarioConApi(user, result);
+                    // Login solo lee el perfil, nunca lo modifica
+                    obtenerPerfilUsuario(user.getUid(), result);
                 })
                 .addOnFailureListener(e ->
                         result.setValue(Resource.error(traducirErrorFirebase(e.getMessage())))
@@ -73,7 +74,7 @@ public class AuthRepository {
      * Flujo completo de registro:
      *  1. createUserWithEmailAndPassword → crea la cuenta en Firebase Auth
      *  2. updateProfile → guarda el nombre visible en Firebase
-     *  3. POST /usuarios → sincroniza con la BD propia
+     *  3. POST /usuarios → crea el usuario en la BD propia
      *
      * Emite: loading → success(UsuarioResponse) | error(mensaje)
      */
@@ -106,7 +107,40 @@ public class AuthRepository {
     // ═══════════════════════════════════════════════════════════════════════════
 
     /**
+     * GET /usuarios/:uid — obtiene el perfil del usuario sin modificar nada.
+     * Usado en el flujo de LOGIN.
+     */
+    private void obtenerPerfilUsuario(String uid,
+                                      MutableLiveData<Resource<UsuarioResponse>> result) {
+
+        api.getUsuarioPorUid(uid).enqueue(new Callback<UsuarioResponse>() {
+            @Override
+            public void onResponse(Call<UsuarioResponse> call, Response<UsuarioResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    result.setValue(Resource.success(response.body()));
+                } else if (response.code() == 404) {
+                    result.setValue(Resource.error(
+                            "Tu cuenta no esta registrada en el sistema. Contacta al administrador."
+                    ));
+                } else {
+                    result.setValue(Resource.error(
+                            "Error al obtener perfil (codigo " + response.code() + ")."
+                    ));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<UsuarioResponse> call, Throwable t) {
+                result.setValue(Resource.error(
+                        "Sin conexion al servidor. Verifica tu red e intenta de nuevo."
+                ));
+            }
+        });
+    }
+
+    /**
      * Actualiza el displayName en Firebase y luego llama a POST /usuarios.
+     * Solo se usa durante REGISTRO.
      */
     private void guardarNombreEnFirebase(FirebaseUser user,
                                          String nombre,
@@ -118,37 +152,22 @@ public class AuthRepository {
 
         user.updateProfile(profileUpdate)
                 .addOnSuccessListener(unused ->
-                        // Paso 3: sincronizar con nuestra BD
-                        sincronizarUsuarioConApi(user, nombre, result)
+                        // Paso 3: crear en nuestra BD
+                        crearUsuarioEnApi(user, nombre, result)
                 )
                 .addOnFailureListener(e ->
-                        // El perfil no se actualizó pero la cuenta sí existe
-                        // Continuamos de todas formas con el nombre que nos pasaron
-                        sincronizarUsuarioConApi(user, nombre, result)
+                        // El perfil no se actualizo pero la cuenta si existe
+                        crearUsuarioEnApi(user, nombre, result)
                 );
     }
 
     /**
-     * POST /usuarios usando el nombre que viene de Firebase displayName.
-     * Usado en el flujo de LOGIN (el nombre ya está guardado en Firebase).
+     * POST /usuarios — crea el usuario nuevo en la BD.
+     * Solo se usa durante REGISTRO.
      */
-    private void sincronizarUsuarioConApi(FirebaseUser user,
-                                          MutableLiveData<Resource<UsuarioResponse>> result) {
-        String nombre = (user.getDisplayName() != null && !user.getDisplayName().isEmpty())
-                ? user.getDisplayName()
-                : extraerNombreDelEmail(user.getEmail());
-
-        sincronizarUsuarioConApi(user, nombre, result);
-    }
-
-    /**
-     * POST /usuarios con nombre explicito.
-     * Si el POST falla (ej. usuario ya existe y el backend no hace upsert),
-     * se hace fallback a GET /usuarios para buscar al usuario por firebase_uid.
-     */
-    private void sincronizarUsuarioConApi(FirebaseUser user,
-                                          String nombre,
-                                          MutableLiveData<Resource<UsuarioResponse>> result) {
+    private void crearUsuarioEnApi(FirebaseUser user,
+                                   String nombre,
+                                   MutableLiveData<Resource<UsuarioResponse>> result) {
 
         UsuarioRequest request = new UsuarioRequest(user.getUid(), user.getEmail(), nombre);
 
@@ -158,54 +177,15 @@ public class AuthRepository {
                 if (response.isSuccessful() && response.body() != null) {
                     result.setValue(Resource.success(response.body()));
                 } else {
-                    // POST fallo, intentar obtener datos del usuario existente
-                    buscarUsuarioPorUid(user.getUid(), result);
+                    result.setValue(Resource.error(
+                            "Cuenta creada pero error al guardar perfil (codigo " + response.code() + ")."
+                    ));
                 }
             }
 
             @Override
             public void onFailure(Call<UsuarioResponse> call, Throwable t) {
-                // Sin conexion al POST, intentar GET como fallback
-                buscarUsuarioPorUid(user.getUid(), result);
-            }
-        });
-    }
-
-    /**
-     * Fallback: busca al usuario en GET /usuarios filtrando por firebase_uid.
-     * Se usa cuando POST /usuarios falla (ej. el usuario ya existe en la BD).
-     */
-    private void buscarUsuarioPorUid(String uid,
-                                     MutableLiveData<Resource<UsuarioResponse>> result) {
-
-        api.getUsuarios().enqueue(new Callback<java.util.List<UsuarioResponse>>() {
-            @Override
-            public void onResponse(Call<java.util.List<UsuarioResponse>> call,
-                                   Response<java.util.List<UsuarioResponse>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    // Buscar el usuario que coincida con el uid de Firebase
-                    for (UsuarioResponse u : response.body()) {
-                        if (uid.equals(u.getFirebaseUid())) {
-                            result.setValue(Resource.success(u));
-                            return;
-                        }
-                    }
-                    // No se encontro el usuario en la BD
-                    result.setValue(Resource.error(
-                            "Tu cuenta no esta registrada en el sistema. Contacta al administrador."
-                    ));
-                } else {
-                    result.setValue(Resource.error(
-                            "Error al obtener datos del perfil (codigo " + response.code() + ")."
-                    ));
-                }
-            }
-
-            @Override
-            public void onFailure(Call<java.util.List<UsuarioResponse>> call, Throwable t) {
-                result.setValue(Resource.error(
-                        "Sin conexion al servidor. Verifica tu red e intenta de nuevo."
-                ));
+                result.setValue(Resource.error("Sin conexion al servidor."));
             }
         });
     }
