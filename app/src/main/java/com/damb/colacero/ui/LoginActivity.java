@@ -95,6 +95,8 @@ public class LoginActivity extends AppCompatActivity {
                     String rol = (usuario != null) ? usuario.getRol() : "";
                     if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
                         irAAdminDashboard(usuario);
+                    } else if ("empleado".equalsIgnoreCase(rol)) {
+                        irAEmpleadoDashboard(usuario);
                     } else {
                         irAMainActivity();
                     }
@@ -165,6 +167,13 @@ public class LoginActivity extends AppCompatActivity {
         if (usuario.getIdSucursal() != null) {
             intent.putExtra("id_sucursal", usuario.getIdSucursal());
         }
+        startActivity(intent);
+        finish();
+    }
+
+    private void irAEmpleadoDashboard(UsuarioResponse usuario) {
+        Intent intent = new Intent(this, EmpleadoDashboardActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
     }

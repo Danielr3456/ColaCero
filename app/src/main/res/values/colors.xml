@@ -45,11 +45,12 @@
 
     <color name="primary_dark">#1A368F</color> <color name="primary">#2B52D0</color>      <color name="primary_light">#EAEFFF</color>
 
-    <color name="success">#10B981</color>
+    <color name="success">#1F6F5B</color>
     <color name="success_light">#E1FDEB</color>
     <color name="warning">#F59E0B</color>
     <color name="warning_light">#FEF3C7</color>
     <color name="destructive">#EF4444</color>
+    <color name="cancelar">#7B1113</color>
     <color name="destructive_light">#FEE2E2</color>
     <color name="white_transparent">#1AFFFFFF</color>
 </resources>

@@ -1,0 +1,234 @@
+package com.damb.colacero.ui;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.damb.colacero.R;
+import com.damb.colacero.RetrofitClient;
+import com.damb.colacero.network.ColaCeroApiService;
+import com.google.android.material.button.MaterialButton;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
+/**
+ * AtenderTurnoActivity — pantalla activa mientras el empleado atiende un turno.
+ *
+ * Responsabilidades:
+ *  - Mostrar los datos del turno que se está atendiendo
+ *  - Iniciar y mantener el cronómetro desde que se abre la activity
+ *  - Botón "Finalizar" → llama PATCH /turnos/finalizar/:id y regresa al dashboard
+ */
+public class AtenderTurnoActivity extends AppCompatActivity {
+
+    // Extras del Intent
+    public static final String EXTRA_TURNO_ID     = "TURNO_ID";
+    public static final String EXTRA_NUMERO_TURNO = "NUMERO_TURNO";
+    public static final String EXTRA_TRAMITE      = "TRAMITE";
+    public static final String EXTRA_CLIENTE      = "CLIENTE";
+    public static final String EXTRA_SUCURSAL     = "SUCURSAL";
+    public static final String EXTRA_HORA_INICIO  = "HORA_INICIO";
+
+    // Views
+    private TextView       tvNumeroTurnoGrande;
+    private TextView       tvTramiteAtender;
+    private TextView       tvCronometro;
+    private TextView       tvClienteAtender;
+    private TextView       tvSucursalAtender;
+    private TextView       tvHoraInicioAtender;
+    private MaterialButton btnFinalizarTurno;
+
+    // Estado
+    private int    turnoId;
+    private long   inicioMs;   // System.currentTimeMillis() cuando empieza el cronómetro
+
+    // Cronómetro
+    private final Handler  cronometroHandler  = new Handler(Looper.getMainLooper());
+    private final Runnable cronometroRunnable = new Runnable() {
+        @Override
+        public void run() {
+            actualizarCronometro();
+            cronometroHandler.postDelayed(this, 1000L);
+        }
+    };
+
+    // API
+    private ColaCeroApiService api;
+
+    // Lifecycle
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_atender_turno);
+
+        api = RetrofitClient.getInstance().getApiService();
+
+        bindViews();
+        obtenerDatosDelIntent();
+        configurarListeners();
+
+        // Inicia el cronómetro
+        inicioMs = System.currentTimeMillis();
+        cronometroHandler.post(cronometroRunnable);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        cronometroHandler.removeCallbacks(cronometroRunnable);
+    }
+
+
+    // Inicialización
+
+
+    private void bindViews() {
+        tvNumeroTurnoGrande  = findViewById(R.id.tvNumeroTurnoGrande);
+        tvTramiteAtender     = findViewById(R.id.tvTramiteAtender);
+        tvCronometro         = findViewById(R.id.tvCronometro);
+        tvClienteAtender     = findViewById(R.id.tvClienteAtender);
+        tvSucursalAtender    = findViewById(R.id.tvSucursalAtender);
+        tvHoraInicioAtender  = findViewById(R.id.tvHoraInicioAtender);
+        btnFinalizarTurno    = findViewById(R.id.btnFinalizarTurno);
+    }
+
+    private void obtenerDatosDelIntent() {
+        Intent i = getIntent();
+        turnoId = i.getIntExtra(EXTRA_TURNO_ID, -1);
+
+        String numeroTurno = i.getStringExtra(EXTRA_NUMERO_TURNO);
+        String tramite     = i.getStringExtra(EXTRA_TRAMITE);
+        String cliente     = i.getStringExtra(EXTRA_CLIENTE);
+        String sucursal    = i.getStringExtra(EXTRA_SUCURSAL);
+        String horaInicio  = i.getStringExtra(EXTRA_HORA_INICIO);
+
+        tvNumeroTurnoGrande.setText(numeroTurno != null ? numeroTurno : "—");
+        tvTramiteAtender.setText(tramite         != null ? tramite     : "—");
+        tvClienteAtender.setText(cliente         != null ? cliente     : "—");
+        tvSucursalAtender.setText(sucursal       != null ? sucursal    : "—");
+        tvHoraInicioAtender.setText(formatearHora(horaInicio));
+    }
+
+    private void configurarListeners() {
+        // Botón atrás
+        findViewById(R.id.btnAtras).setOnClickListener(v ->
+                confirmarSalida());
+
+        // Botón finalizar
+        btnFinalizarTurno.setOnClickListener(v ->
+                confirmarFinalizar());
+    }
+
+    // Cronómetro
+
+    private void actualizarCronometro() {
+        long transcurrido = System.currentTimeMillis() - inicioMs;
+        long segundos     = (transcurrido / 1000) % 60;
+        long minutos      = (transcurrido / 60000) % 60;
+        long horas        = transcurrido / 3600000;
+
+        String texto;
+        if (horas > 0) {
+            texto = String.format(Locale.getDefault(), "%02d:%02d:%02d", horas, minutos, segundos);
+        } else {
+            texto = String.format(Locale.getDefault(), "%02d:%02d", minutos, segundos);
+        }
+        tvCronometro.setText(texto);
+    }
+
+    // Acciones
+
+    private void confirmarFinalizar() {
+        new AlertDialog.Builder(this)
+                .setTitle("Finalizar atención")
+                .setMessage("¿Confirmas que terminaste de atender este turno?")
+                .setPositiveButton("Finalizar", (d, w) -> finalizarTurno())
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void confirmarSalida() {
+        new AlertDialog.Builder(this)
+                .setTitle("¿Salir?")
+                .setMessage("El turno seguirá en estado 'atendiendo'. ¿Deseas regresar al dashboard sin finalizar?")
+                .setPositiveButton("Sí, regresar", (d, w) -> finish())
+                .setNegativeButton("Quedarme", null)
+                .show();
+    }
+
+    private void finalizarTurno() {
+        if (turnoId == -1) {
+            Toast.makeText(this, "Error: ID de turno inválido", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        btnFinalizarTurno.setEnabled(false);
+        btnFinalizarTurno.setText("Finalizando…");
+
+        api.finalizarTurno(turnoId).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(AtenderTurnoActivity.this,
+                            "Turno finalizado con éxito", Toast.LENGTH_SHORT).show();
+                    cronometroHandler.removeCallbacks(cronometroRunnable);
+                    setResult(RESULT_OK);
+                    finish();
+                } else {
+                    Toast.makeText(AtenderTurnoActivity.this,
+                            "Error al finalizar: " + response.code(), Toast.LENGTH_SHORT).show();
+                    btnFinalizarTurno.setEnabled(true);
+                    btnFinalizarTurno.setText("Finalizar atención");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                Toast.makeText(AtenderTurnoActivity.this,
+                        "Sin conexión: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                btnFinalizarTurno.setEnabled(true);
+                btnFinalizarTurno.setText("Finalizar atención");
+            }
+        });
+    }
+
+    // Helpers
+
+    /**
+     * Convierte la ISO-8601 del backend a hora local legible "HH:mm"
+     */
+    private String formatearHora(String iso) {
+        if (iso == null || iso.isEmpty()) return "—";
+        String[] formatos = {
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd HH:mm:ss"
+        };
+        for (String fmt : formatos) {
+            try {
+                SimpleDateFormat sdfIn = new SimpleDateFormat(fmt, Locale.getDefault());
+                sdfIn.setTimeZone(TimeZone.getTimeZone("UTC"));
+                Date fecha = sdfIn.parse(iso);
+                if (fecha == null) continue;
+                SimpleDateFormat sdfOut = new SimpleDateFormat("HH:mm", Locale.getDefault());
+                return sdfOut.format(fecha);
+            } catch (ParseException ignored) { /* intenta siguiente */ }
+        }
+        return iso; // fallback: devuelve el string tal cual
+    }
+}

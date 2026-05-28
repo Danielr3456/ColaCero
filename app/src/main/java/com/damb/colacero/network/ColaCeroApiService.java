@@ -1,7 +1,9 @@
 package com.damb.colacero.network;
 
+import com.damb.colacero.network.dto.AtenderSiguienteRequest;
 import com.damb.colacero.network.dto.Caja;
 import com.damb.colacero.network.dto.CajaRequest;
+import com.damb.colacero.network.dto.CancelarTurnoRequest;
 import com.damb.colacero.network.dto.Sucursal;
 import com.damb.colacero.network.dto.Tramite;
 import com.damb.colacero.network.dto.UsuarioRequest;
@@ -22,9 +24,7 @@ import retrofit2.http.Path;
 
 public interface ColaCeroApiService {
 
-    // ═══════════════════════════════════════════════════════════════════════════
     // A. Sucursales (Público)
-    // ═══════════════════════════════════════════════════════════════════════════
 
     /** GET /sucursales — lista completa para el mapa y el RecyclerView */
     @GET("sucursales")
@@ -34,9 +34,7 @@ public interface ColaCeroApiService {
     @GET("sucursales/{id}/tramites")
     Call<List<Tramite>> getTramitesPorSucursal(@Path("id") int idSucursal);
 
-    // ═══════════════════════════════════════════════════════════════════════════
     // B. Usuarios
-    // ═══════════════════════════════════════════════════════════════════════════
 
     /**
      * POST /usuarios — crea o actualiza al usuario en la BD relacional.
@@ -53,17 +51,13 @@ public interface ColaCeroApiService {
     @GET("usuarios/{uid}")
     Call<UsuarioResponse> getUsuarioPorUid(@Path("uid") String firebaseUid);
 
-    // ═══════════════════════════════════════════════════════════════════════════
     // C. Trámites
-    // ═══════════════════════════════════════════════════════════════════════════
 
     /** GET /tramites — todos los tipos de trámite */
     @GET("tramites")
     Call<List<Tramite>> getTramites();
 
-    // ═══════════════════════════════════════════════════════════════════════════
     // D. Turnos (Cliente)
-    // ═══════════════════════════════════════════════════════════════════════════
 
     /** POST /turnos — genera un turno para el cliente */
     @POST("turnos")
@@ -73,25 +67,34 @@ public interface ColaCeroApiService {
     @GET("turnos/usuario/{uid}")
     Call<TurnoResponse> getTurnoActivoUsuario(@Path("uid") String uid);
 
-    // ═══════════════════════════════════════════════════════════════════════════
-    // E. Turnos (Staff)
-    // ═══════════════════════════════════════════════════════════════════════════
 
-    /** GET /turnos/sucursal/:id — cola de la sucursal */
+    // E. Turnos (Empleado)
+
+    /** GET /turnos/sucursal/:id — cola de la sucursal (solo estado 'esperando') */
     @GET("turnos/sucursal/{id}")
     Call<List<TurnoResponse>> getTurnosPorSucursal(@Path("id") int idSucursal);
 
-    /** PATCH /turnos/atender-siguiente — llama al siguiente turno */
+    /**
+     * PATCH /turnos/atender-siguiente
+     * Body: { id_sucursal, firebase_uid }
+     * Retorna el turno que quedó asignado al empleado.
+     */
     @PATCH("turnos/atender-siguiente")
-    Call<TurnoResponse> atenderSiguiente(@Body AtenderRequest body);
+    Call<TurnoResponse> atenderSiguiente(@Body AtenderSiguienteRequest body);
 
-    /** PATCH /turnos/finalizar/:id — cierra el turno */
+    /** PATCH /turnos/finalizar/:id — cierra el turno con hora_fin */
     @PATCH("turnos/finalizar/{id}")
     Call<Void> finalizarTurno(@Path("id") int idTurno);
 
-    // ═══════════════════════════════════════════════════════════════════════════
+    /**
+     * PATCH /turnos/cancelar/:id
+     * Body: { firebase_uid }
+     * Pone estado='cancelado', hora_fin=NOW(), atendido_por=empleado
+     */
+    @PATCH("turnos/cancelar/{id}")
+    Call<Void> cancelarTurno(@Path("id") int idTurno, @Body CancelarTurnoRequest body);
+
     // F. Cajas (Admin)
-    // ═══════════════════════════════════════════════════════════════════════════
 
     /** GET /cajas/sucursal/:id — cajas de una sucursal específica */
     @GET("cajas/sucursal/{id}")
@@ -108,10 +111,4 @@ public interface ColaCeroApiService {
     /** DELETE /cajas/:id — elimina una caja */
     @DELETE("cajas/{id}")
     Call<Void> eliminarCaja(@Path("id") int idCaja);
-
-    // ─── Inner DTO para PATCH atender-siguiente ───────────────────────────────
-    class AtenderRequest {
-        public final int ventanilla;
-        public AtenderRequest(int ventanilla) { this.ventanilla = ventanilla; }
-    }
 }
