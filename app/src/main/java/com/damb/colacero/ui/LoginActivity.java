@@ -52,25 +52,6 @@ public class LoginActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
-        // Si ya hay sesión activa, saltar al dashboard correspondiente
-        SessionManager session = new SessionManager(this);
-        if (viewModel.haySessionActiva() && session.getUid() != null) {
-            String rol = session.getRol();
-            if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
-                Intent intent = new Intent(this, AdminDashboardActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                intent.putExtra("id_sucursal", session.getSucursalId());
-                if (FirebaseAuth.getInstance().getCurrentUser() != null) {
-                    intent.putExtra("nombre_sucursal", FirebaseAuth.getInstance().getCurrentUser().getDisplayName());
-                }
-                startActivity(intent);
-                finish();
-            } else {
-                irAMainActivity();
-            }
-            return;
-        }
-
         setContentView(R.layout.login);
         bindViews();
         observarViewModel();

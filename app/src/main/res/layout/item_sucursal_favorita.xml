@@ -33,7 +33,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                tools:text="BA"
+                tools:text=""
                 android:textColor="#1A56DB"
                 android:textStyle="bold" />
         </FrameLayout>
@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="8dp"
-            tools:text="Banco Agricola"
+            tools:text=" "
             android:textColor="#1A1A2E"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -57,7 +57,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            tools:text="Suc. Santa Elena"
+            tools:text=" "
             android:textColor="#6B7280"
             android:textSize="12sp"
             app:layout_constraintTop_toBottomOf="@id/tvInstitucion"
@@ -72,7 +72,7 @@
             android:background="@drawable/bg_badge_abierta"
             android:paddingHorizontal="10dp"
             android:paddingVertical="2dp"
-            tools:text="Abierta"
+            tools:text=" "
             android:textColor="#FFFFFF"
             android:textSize="10sp"
             app:layout_constraintTop_toBottomOf="@id/tvNombreSucursal"
@@ -92,7 +92,7 @@
                 android:id="@+id/tvTiempoEspera"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="~8 min"
+                tools:text=" "
                 android:textColor="#1A1A2E"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -100,7 +100,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="espera"
+                android:text=" "
                 android:textColor="#6B7280"
                 android:textSize="10sp" />
         </LinearLayout>

@@ -15,7 +15,17 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.damb.colacero.R;
 import com.damb.colacero.network.dto.Sucursal;
+import com.damb.colacero.network.dto.TurnoResponse;
+import com.damb.colacero.network.ColaCeroApiService;
+import com.damb.colacero.RetrofitClient;
 import com.damb.colacero.viewmodel.SucursalViewModel;
+import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
  * MainActivity — pantalla principal del cliente.
@@ -28,7 +38,7 @@ import com.damb.colacero.viewmodel.SucursalViewModel;
 public class MainActivity extends AppCompatActivity
         implements SucursalAdapter.OnSucursalClickListener {
 
-    // ─── Views ────────────────────────────────────────────────────────────────
+    // Views
     private RecyclerView  rvSucursales;
     private ProgressBar   progressBar;
     private LinearLayout  layoutError;
@@ -36,13 +46,17 @@ public class MainActivity extends AppCompatActivity
     private Button        btnReintentar;
     private TextView      tvSaludo;
 
-    // ─── MVVM ─────────────────────────────────────────────────────────────────
+    // Tarjeta del turno activo
+    private MaterialCardView cardTurnoActivo;
+    private TextView         tvNumeroTurnoActivo;
+    private TextView         tvTiempoEsperaActivo;
+    private TextView         tvDetalleTurnoActivo;
+
+    // MVVM
     private SucursalViewModel viewModel;
     private SucursalAdapter   adapter;
 
-    // ═══════════════════════════════════════════════════════════════════════════
     // Lifecycle
-    // ═══════════════════════════════════════════════════════════════════════════
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,9 +71,14 @@ public class MainActivity extends AppCompatActivity
         configurarListeners();
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargarDatosUsuario();
+        cargarTurnoActivo();
+    }
+
     // Inicialización
-    // ═══════════════════════════════════════════════════════════════════════════
 
     private void bindViews() {
         rvSucursales  = findViewById(R.id.rvSucursales);   // añadir este ID en activity_main.xml
@@ -68,6 +87,11 @@ public class MainActivity extends AppCompatActivity
         tvError       = findViewById(R.id.tvError);        // añadir en activity_main.xml
         btnReintentar = findViewById(R.id.btnReintentar);  // añadir en activity_main.xml
         tvSaludo      = findViewById(R.id.tvSaludo);
+
+        cardTurnoActivo      = findViewById(R.id.cardTurnoActivo);
+        tvNumeroTurnoActivo  = findViewById(R.id.tvNumeroTurnoActivo);
+        tvTiempoEsperaActivo = findViewById(R.id.tvTiempoEsperaActivo);
+        tvDetalleTurnoActivo = findViewById(R.id.tvDetalleTurnoActivo);
     }
 
     private void configurarRecyclerView() {
@@ -77,9 +101,72 @@ public class MainActivity extends AppCompatActivity
         rvSucursales.setNestedScrollingEnabled(false);
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════
+    private void cargarDatosUsuario() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null) {
+            String nombre = user.getDisplayName();
+            if (nombre != null && !nombre.isEmpty()) {
+                tvSaludo.setText("¡Hola, " + nombre + "!");
+            } else {
+                tvSaludo.setText("¡Bienvenido!");
+            }
+        }
+    }
+
+    private void cargarTurnoActivo() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
+
+        String uid = user.getUid();
+        ColaCeroApiService api = RetrofitClient.getInstance().getApiService();
+        api.getTurnoActivoUsuario(uid).enqueue(new Callback<TurnoResponse>() {
+            @Override
+            public void onResponse(Call<TurnoResponse> call, Response<TurnoResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    TurnoResponse turno = response.body();
+                    if (turno.getNumeroTurno() != null) {
+                        // Hay un turno activo
+                        tvNumeroTurnoActivo.setText(turno.getNumeroTurno());
+                        
+                        // "tb de 'No hay turnos activos' tambien de cambiar a por ejemplo 'hay turnos activos'"
+                        String desc = "Hay turnos activos";
+                        if (turno.getTramite() != null && turno.getSucursal() != null) {
+                            desc += ": " + turno.getTramite() + " en " + turno.getSucursal();
+                        }
+                        tvDetalleTurnoActivo.setText(desc);
+                        
+                        // Configurar click listener para ir a TurnoDetalleActivity
+                        cardTurnoActivo.setOnClickListener(v -> {
+                            Intent intent = new Intent(MainActivity.this, TurnoDetalleActivity.class);
+                            intent.putExtra("TURNO_ID", turno.getId());
+                            intent.putExtra("NUMERO_TURNO", turno.getNumeroTurno());
+                            intent.putExtra("TRAMITE", turno.getTramite());
+                            intent.putExtra("SUCURSAL", turno.getSucursal());
+                            intent.putExtra("ESTADO", turno.getEstado());
+                            startActivity(intent);
+                        });
+                    } else {
+                        mostrarSinTurnoActivo();
+                    }
+                } else {
+                    mostrarSinTurnoActivo();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<TurnoResponse> call, Throwable t) {
+                mostrarSinTurnoActivo();
+            }
+        });
+    }
+
+    private void mostrarSinTurnoActivo() {
+        tvNumeroTurnoActivo.setText("--");
+        tvDetalleTurnoActivo.setText("No hay turnos activos");
+        cardTurnoActivo.setOnClickListener(null);
+    }
+
     // Observar ViewModel
-    // ═══════════════════════════════════════════════════════════════════════════
 
     private void observarViewModel() {
         viewModel.sucursales.observe(this, resource -> {
@@ -108,17 +195,13 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════
     // Listeners
-    // ═══════════════════════════════════════════════════════════════════════════
 
     private void configurarListeners() {
         btnReintentar.setOnClickListener(v -> viewModel.cargarSucursales());
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════
     // Callback del Adapter → navegar a PedirTurnoActivity
-    // ═══════════════════════════════════════════════════════════════════════════
 
     @Override
     public void onSucursalClick(Sucursal sucursal) {
