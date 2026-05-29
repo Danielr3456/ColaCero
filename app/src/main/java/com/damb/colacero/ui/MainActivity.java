@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -18,6 +19,8 @@ import com.damb.colacero.network.dto.Sucursal;
 import com.damb.colacero.network.dto.TurnoResponse;
 import com.damb.colacero.network.ColaCeroApiService;
 import com.damb.colacero.RetrofitClient;
+import com.damb.colacero.repository.AuthRepository;
+import com.damb.colacero.util.SessionManager;
 import com.damb.colacero.viewmodel.SucursalViewModel;
 import com.google.android.material.card.MaterialCardView;
 import com.google.firebase.auth.FirebaseAuth;
@@ -44,6 +47,8 @@ public class MainActivity extends AppCompatActivity
     private LinearLayout  layoutError;
     private TextView      tvError;
     private Button        btnReintentar;
+
+    private ImageButton btnLogout;
     private TextView      tvSaludo;
 
     // Tarjeta del turno activo
@@ -92,6 +97,7 @@ public class MainActivity extends AppCompatActivity
         tvNumeroTurnoActivo  = findViewById(R.id.tvNumeroTurnoActivo);
         tvTiempoEsperaActivo = findViewById(R.id.tvTiempoEsperaActivo);
         tvDetalleTurnoActivo = findViewById(R.id.tvDetalleTurnoActivo);
+        btnLogout            = findViewById(R.id.btnLogout);
     }
 
     private void configurarRecyclerView() {
@@ -166,6 +172,7 @@ public class MainActivity extends AppCompatActivity
         cardTurnoActivo.setOnClickListener(null);
     }
 
+
     // Observar ViewModel
 
     private void observarViewModel() {
@@ -199,6 +206,16 @@ public class MainActivity extends AppCompatActivity
 
     private void configurarListeners() {
         btnReintentar.setOnClickListener(v -> viewModel.cargarSucursales());
+
+        btnLogout.setOnClickListener(v -> {
+            // Cierra sesion local y en Firebase, y regresa al Login
+            new SessionManager(this).clear();
+            AuthRepository.getInstance().cerrarSesion();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
     }
 
     // Callback del Adapter → navegar a PedirTurnoActivity
