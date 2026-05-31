@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,6 +21,14 @@ import com.damb.colacero.util.Resource;
 import com.damb.colacero.util.SessionManager;
 import com.damb.colacero.viewmodel.AuthViewModel;
 import com.google.firebase.auth.FirebaseAuth;
+
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
+import com.google.android.material.button.MaterialButton;
 
 /**
  * LoginActivity — solo gestiona la UI.
@@ -38,6 +47,10 @@ public class LoginActivity extends AppCompatActivity {
     private Button            btnLogin;
     private ProgressBar       progressBar;
     private TextView          tvRegister;
+    private TextView          tvForgotPassword;
+    private MaterialButton    btnGoogle;
+    private GoogleSignInClient mGoogleSignInClient;
+    private static final int RC_SIGN_IN = 9001;
 
     // ─── ViewModel ────────────────────────────────────────────────────────────
     private AuthViewModel viewModel;
@@ -56,6 +69,11 @@ public class LoginActivity extends AppCompatActivity {
         bindViews();
         observarViewModel();
         configurarListeners();
+        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(getString(R.string.default_web_client_id))
+                .requestEmail()
+                .build();
+        mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -68,6 +86,8 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin    = findViewById(R.id.btnLogin);
         progressBar = findViewById(R.id.progressBar);
         tvRegister  = findViewById(R.id.tvRegister);
+        tvForgotPassword = findViewById(R.id.tvForgotPassword);
+        btnGoogle   = findViewById(R.id.btnGoogle);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -108,6 +128,53 @@ public class LoginActivity extends AppCompatActivity {
                     break;
             }
         });
+
+        viewModel.recuperacionResult.observe(this, resource -> {
+            if(resource == null) return;
+            switch (resource.status) {
+                case SUCCESS:
+                    Toast.makeText(this, resource.data, Toast.LENGTH_LONG).show();
+                    break;
+                case ERROR:
+                    Toast.makeText(this, resource.message, Toast.LENGTH_LONG).show();
+                    break;
+            }
+        });
+
+        viewModel.googleLoginResult.observe(this, resource -> {
+            switch (resource.status) {
+                case LOADING:
+                    mostrarCargando(true);
+                    break;
+                case SUCCESS:
+                    mostrarCargando(false);
+                    UsuarioResponse usuario = resource.data;
+                    if (usuario != null) {
+                        SessionManager sessionManager = new SessionManager(LoginActivity.this);
+                        sessionManager.setUid(usuario.getFirebaseUid());
+                        sessionManager.setRol(usuario.getRol());
+                        if (usuario.getIdSucursal() != null) {
+                            sessionManager.setSucursalId(usuario.getIdSucursal());
+                        }
+
+                        String rol = usuario.getRol() != null ? usuario.getRol() : "";
+                        if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
+                            irAAdminDashboard(usuario);
+                        } else if ("empleado".equalsIgnoreCase(rol)) {
+                            irAEmpleadoDashboard(usuario);
+                        } else {
+                            irAMainActivity();
+                        }
+                    }
+                    break;
+                case ERROR:
+                    mostrarCargando(false);
+                    Toast.makeText(this, resource.message, Toast.LENGTH_LONG).show();
+                    mGoogleSignInClient.signOut();
+                    break;
+            }
+        });
+
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -121,6 +188,13 @@ public class LoginActivity extends AppCompatActivity {
         tvRegister.setOnClickListener(v ->
                 startActivity(new Intent(this, RegisterActivity.class))
         );
+
+        tvForgotPassword.setOnClickListener(v -> mostrarDialogoRecuperacion());
+
+        btnGoogle.setOnClickListener(v -> {mostrarCargando(true);
+            Intent signInIntent = mGoogleSignInClient.getSignInIntent();
+            startActivityForResult(signInIntent, RC_SIGN_IN);
+        });
     }
 
     private void intentarLogin() {
@@ -178,6 +252,29 @@ public class LoginActivity extends AppCompatActivity {
         finish();
     }
 
+    private void mostrarDialogoRecuperacion() {
+        String correoActual = obtenerTexto(etEmail);
+
+        // Crear un EditText programáticamente para el diálogo
+        final EditText input = new EditText(this);
+        input.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        input.setHint("correo@ejemplo.com");
+        if (!correoActual.isEmpty()) input.setText(correoActual);
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Recuperar contraseña")
+                .setMessage("Ingresa tu correo para recibir un enlace de recuperación:")
+                .setView(input)
+                .setPositiveButton("Enviar", (dialog, which) -> {
+                    String emailRecuperacion = input.getText().toString().trim();
+                    if(!emailRecuperacion.isEmpty()) {
+                        viewModel.recuperarPassword(emailRecuperacion);
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
     // ═══════════════════════════════════════════════════════════════════════════
     // Helpers UI
     // ═══════════════════════════════════════════════════════════════════════════
@@ -202,6 +299,24 @@ public class LoginActivity extends AppCompatActivity {
         if (view != null) {
             InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == RC_SIGN_IN) {
+            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+            try {
+                GoogleSignInAccount account = task.getResult(ApiException.class);
+                if (account != null && account.getIdToken() != null) {
+                    viewModel.loginConGoogle(account.getIdToken());
+                }
+            } catch (ApiException e) {
+                mostrarCargando(false);
+                Toast.makeText(this, "Fallo al conectar con Google: " + e.getStatusCode(), Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }

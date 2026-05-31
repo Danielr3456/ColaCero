@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.auth.AuthCredential;
 import com.damb.colacero.network.ColaCeroApiService;
 import com.damb.colacero.RetrofitClient;
 import com.damb.colacero.network.dto.UsuarioRequest;
@@ -20,7 +22,7 @@ import retrofit2.Response;
  * Repository de autenticación.
  *
  * Responsabilidades:
- *  1. Login con Firebase Auth (email + contraseña)
+ *  1. Login con Firebase Auth (email + contraseña y Google)
  *  2. POST /usuarios para registrar/actualizar al usuario en la BD propia
  *
  * El ViewModel nunca habla directamente con Firebase ni con Retrofit.
@@ -56,8 +58,14 @@ public class AuthRepository {
                         result.setValue(Resource.error("No se pudo obtener el usuario de Firebase."));
                         return;
                     }
-                    // Login solo lee el perfil, nunca lo modifica
-                    obtenerPerfilUsuario(user.getUid(), result);
+
+                    // VALIDAR CORREO CONFIRMADO
+                    if (user.isEmailVerified()) {
+                        obtenerPerfilUsuario(user.getUid(), result);
+                    } else {
+                        firebaseAuth.signOut(); // Desconectar para no dejar la sesión "a medias"
+                        result.setValue(Resource.error("Por favor, verifica tu correo electrónico antes de iniciar sesión."));
+                    }
                 })
                 .addOnFailureListener(e ->
                         result.setValue(Resource.error(traducirErrorFirebase(e.getMessage())))
@@ -92,6 +100,10 @@ public class AuthRepository {
                         result.setValue(Resource.error("Error inesperado al crear la cuenta."));
                         return;
                     }
+
+                    // ENVIAR CORREO DE VERIFICACIÓN
+                    user.sendEmailVerification();
+
                     // Paso 2: guardar el nombre en el perfil de Firebase
                     guardarNombreEnFirebase(user, nombre, result);
                 })
@@ -188,6 +200,36 @@ public class AuthRepository {
                 result.setValue(Resource.error("Sin conexion al servidor."));
             }
         });
+    }
+
+    public void loginConGoogle(String idToken, MutableLiveData<Resource<UsuarioResponse>> result) {
+        result.setValue(Resource.loading());
+
+        // 1. Crear credencial de Firebase usando el token de Google
+        AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
+
+        // 2. Iniciar sesión en Firebase
+        firebaseAuth.signInWithCredential(credential)
+                .addOnSuccessListener(authResult -> {
+                    FirebaseUser user = authResult.getUser();
+                    if (user != null) {
+                        // ÉXITO: Aquí deberías llamar a tu API para verificar si el usuario ya existe
+                        // en tu base de datos PostgreSQL/Backend, o registrarlo si es nuevo.
+                        // Por ahora, simulamos que llamamos a tu método existente:
+                        obtenerPerfilUsuario(user.getUid(), result);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    result.setValue(Resource.error("Error en Firebase con Google: " + e.getMessage()));
+                });
+    }
+
+    //Pa recuperar contrasena
+    public void recuperarPassword(String email, MutableLiveData<Resource<String>> result) {
+        result.setValue(Resource.loading());
+        firebaseAuth.sendPasswordResetEmail(email)
+                .addOnSuccessListener(unused -> result.setValue(Resource.success("Correo de recuperación enviado.")))
+                .addOnFailureListener(e -> result.setValue(Resource.error(traducirErrorFirebase(e.getMessage()))));
     }
 
     // ─── Utilidades ───────────────────────────────────────────────────────────

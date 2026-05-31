@@ -24,12 +24,26 @@ public class AuthViewModel extends ViewModel {
 
     private final MutableLiveData<Credenciales> loginTrigger = new MutableLiveData<>();
 
+    private final MutableLiveData<String> googleTokenTrigger = new MutableLiveData<>();
+
+    public final MutableLiveData<Resource<String>> recuperacionResult = new MutableLiveData<>();
+
+    public final MutableLiveData<Resource<UsuarioResponse>> googleLoginResult = new MutableLiveData<>();
+
     public final LiveData<Resource<UsuarioResponse>> loginResult =
             Transformations.switchMap(loginTrigger, credenciales ->
                     repository.login(credenciales.email, credenciales.password)
             );
     public void login(String email, String password) {
         loginTrigger.setValue(new Credenciales(email.trim(), password));
+    }
+
+    public void loginConGoogle(String idToken) {
+        repository.loginConGoogle(idToken, googleLoginResult);
+    }
+
+    public void recuperarPassword(String email) {
+        repository.recuperarPassword(email, recuperacionResult);
     }
 
     /** Verifica si ya hay una sesión activa (para skip de login). */

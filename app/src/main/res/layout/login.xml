@@ -154,6 +154,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
                 android:text="¿Olvidaste tu contraseña?"
                 android:textColor="#1A56DB"
                 android:textSize="14sp" />
@@ -222,6 +223,24 @@
                     android:layout_weight="1"
                     android:background="#E5E7EB" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoogle"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:text="Continuar con Google"
+                android:textAllCaps="false"
+                android:textColor="#1A1A2E"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="#FFFFFF"
+                app:cornerRadius="24dp"
+                app:strokeColor="#E5E7EB"
+                app:strokeWidth="1dp"
+                app:icon="@drawable/ic_google"
+                app:iconGravity="textStart"
+                app:iconTint="@null" />
 
             <!-- ─── Ir a registro ─────────────────────────────── -->
             <!--

@@ -12,7 +12,20 @@
           "package_name": "com.damb.colacero"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "945519013100-gqa1n3paiboeoidfe91oai780sjal3np.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.damb.colacero",
+            "certificate_hash": "bc0976808bbd82ae7db818e9751950374dc4ec8b"
+          }
+        },
+        {
+          "client_id": "945519013100-f7fudi7vrmgnvsub84voevl82j1v8h1l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyD1aK2lnYa8i-OQr1Cp8dtOJ8lM9aC6pqo"
@@ -20,7 +33,41 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "945519013100-f7fudi7vrmgnvsub84voevl82j1v8h1l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:945519013100:android:e1a6b1d1fe8611248709c9",
+        "android_client_info": {
+          "package_name": "com.idsn411.colacero"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "945519013100-f7fudi7vrmgnvsub84voevl82j1v8h1l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1aK2lnYa8i-OQr1Cp8dtOJ8lM9aC6pqo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "945519013100-f7fudi7vrmgnvsub84voevl82j1v8h1l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

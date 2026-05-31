@@ -123,12 +123,14 @@ public class RegisterActivity extends AppCompatActivity {
             setError(etEmail, "El correo no tiene un formato válido.");
             return;
         }
+        String passwordRegex = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!_\\-])(?=\\S+$).{8,}$";
+
         if (password.isEmpty()) {
             setError(etPassword, "Ingresa una contraseña.");
             return;
         }
-        if (password.length() < 6) {
-            setError(etPassword, "La contraseña debe tener al menos 6 caracteres.");
+        if (!password.matches(passwordRegex)) {
+            setError(etPassword, "Mínimo 8 caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial.");
             return;
         }
         if (!password.equals(confirm)) {
