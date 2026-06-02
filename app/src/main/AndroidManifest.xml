@@ -40,6 +40,14 @@
             android:name=".ui.PedirTurnoActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.MapaActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.HistorialActivity"
+            android:exported="false" />
+
         <!-- Admin -->
         <activity
             android:name=".ui.AdminDashboardActivity"

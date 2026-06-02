@@ -12,8 +12,11 @@ package com.damb.colacero.network.dto;
  *   "id_sucursal":  null
  * }
  */
+import com.google.gson.annotations.SerializedName;
+
 public class UsuarioRequest {
 
+    @SerializedName("firebase_uid")
     private final String  firebase_uid;
     private final String  email;
     private final String  nombre;

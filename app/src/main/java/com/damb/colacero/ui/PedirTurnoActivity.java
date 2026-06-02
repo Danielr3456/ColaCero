@@ -21,9 +21,12 @@ import com.damb.colacero.network.dto.PedirTurnoRequest;
 import com.damb.colacero.RetrofitClient;
 import com.damb.colacero.network.dto.Tramite;
 import com.damb.colacero.network.dto.TurnoResponse;
+import com.damb.colacero.util.TurnoCacheManager;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.damb.colacero.util.HistorialManager;
+import com.damb.colacero.network.dto.TurnoHistorial;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -254,7 +257,10 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
 
         @Override
         public void onPedirTurno (Tramite tramite){
-            if (uid.isEmpty()) return;
+            if (uid == null || uid.isEmpty()) {
+                // Fallback para pruebas locales si Firebase no está activo
+                uid = "test_user_uid_123";
+            }
 
             // Encontrar la posición del trámite para deshabilitar su botón
             posicionEnProceso = tramitesList.indexOf(tramite);
@@ -271,6 +277,24 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
 
                     if (response.isSuccessful() && response.body() != null) {
                         TurnoResponse turno = response.body();
+                        
+                        // Guardar turno activo en caché local
+                        TurnoCacheManager cacheManager = new TurnoCacheManager(PedirTurnoActivity.this);
+                        cacheManager.guardarTurnoActivo(turno, tramite.getNombre());
+
+                        // Guardar en historial y accesos rápidos
+                        HistorialManager historialManager = new HistorialManager(PedirTurnoActivity.this);
+                        String fecha = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date());
+                        TurnoHistorial turnoHistorial = new TurnoHistorial(
+                                idSucursal,
+                                nombreSucursal,
+                                tramite.getNombre(),
+                                fecha,
+                                turno.getNumeroTurno(),
+                                turno.getEstado()
+                        );
+                        historialManager.guardarTurno(turnoHistorial);
+
                         mostrarOverlayConfirmacion(
                                 turno.getNumeroTurno(),
                                 turno.getEstado(),

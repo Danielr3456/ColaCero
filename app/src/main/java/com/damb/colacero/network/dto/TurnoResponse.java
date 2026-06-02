@@ -1,5 +1,7 @@
 package com.damb.colacero.network.dto;
 
+import com.google.gson.annotations.SerializedName;
+
 /**
  * Modelo de respuesta para cualquier endpoint de turnos que devuelva un JOIN
  * con usuarios, sucursales y trámites.
@@ -23,12 +25,25 @@ package com.damb.colacero.network.dto;
  * }
  */
 public class TurnoResponse {
-    private int    id;
+    @SerializedName(value = "id")
+    private int id;
+    
+    @SerializedName(value = "numero_turno", alternate = {"numeroTurno"})
     private String numero_turno;
+    
+    @SerializedName(value = "firebase_uid", alternate = {"firebaseUid"})
     private String firebase_uid;
-    private int    id_sucursal;
-    private int    id_tramite;
+
+    @SerializedName(value = "id_sucursal", alternate = {"idSucursal"})
+    private int id_sucursal;
+    
+    @SerializedName(value = "id_tramite", alternate = {"idTramite"})
+    private int id_tramite;
+    
+    @SerializedName(value = "estado")
     private String estado;
+    
+    @SerializedName(value = "hora_inicio", alternate = {"horaInicio"})
     private String hora_inicio;
     private String hora_atencion;
     private String hora_fin;

@@ -65,6 +65,11 @@ public class LoginActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
+        // Si ya hay sesión activa, saltar directo a la pantalla correspondiente
+        if (viewModel.haySessionActiva()) {
+            redirigirSegunCache();
+            return;
+        }
         setContentView(R.layout.login);
         bindViews();
         observarViewModel();
@@ -113,7 +118,10 @@ public class LoginActivity extends AppCompatActivity {
                         }
                     }
                     String rol = (usuario != null) ? usuario.getRol() : "";
-                    if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
+                    
+                    guardarDatosLocales(usuario);
+
+                    if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol) || "empleado".equalsIgnoreCase(rol)) {
                         irAAdminDashboard(usuario);
                     } else if ("empleado".equalsIgnoreCase(rol)) {
                         irAEmpleadoDashboard(usuario);
@@ -236,10 +244,20 @@ public class LoginActivity extends AppCompatActivity {
     private void irAAdminDashboard(UsuarioResponse usuario) {
         Intent intent = new Intent(this, AdminDashboardActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        // Pasa el nombre y la sucursal al dashboard
-        intent.putExtra("nombre_sucursal", usuario.getNombre());
-        if (usuario.getIdSucursal() != null) {
-            intent.putExtra("id_sucursal", usuario.getIdSucursal());
+        
+        if (usuario != null) {
+            intent.putExtra("nombre_sucursal", usuario.getNombre());
+            if (usuario.getIdSucursal() != null) {
+                intent.putExtra("id_sucursal", usuario.getIdSucursal());
+            }
+        } else {
+            // Recuperar de caché si usuario es null (ej. offline autologin)
+            android.content.SharedPreferences prefs = getSharedPreferences("ColaCeroPrefs", MODE_PRIVATE);
+            intent.putExtra("nombre_sucursal", prefs.getString("user_nombre", "Admin"));
+            int idSucursal = prefs.getInt("user_id_sucursal", -1);
+            if (idSucursal != -1) {
+                intent.putExtra("id_sucursal", idSucursal);
+            }
         }
         startActivity(intent);
         finish();
@@ -273,6 +291,28 @@ public class LoginActivity extends AppCompatActivity {
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
+    }
+
+    private void guardarDatosLocales(UsuarioResponse usuario) {
+        if (usuario == null) return;
+        android.content.SharedPreferences.Editor editor = getSharedPreferences("ColaCeroPrefs", MODE_PRIVATE).edit();
+        editor.putString("user_rol", usuario.getRol());
+        editor.putString("user_nombre", usuario.getNombre());
+        if (usuario.getIdSucursal() != null) {
+            editor.putInt("user_id_sucursal", usuario.getIdSucursal());
+        }
+        editor.apply();
+    }
+
+    private void redirigirSegunCache() {
+        android.content.SharedPreferences prefs = getSharedPreferences("ColaCeroPrefs", MODE_PRIVATE);
+        String rol = prefs.getString("user_rol", "cliente"); // por defecto cliente
+        
+        if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol) || "empleado".equalsIgnoreCase(rol)) {
+            irAAdminDashboard(null);
+        } else {
+            irAMainActivity();
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════════════════

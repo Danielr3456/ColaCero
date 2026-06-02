@@ -99,7 +99,8 @@
                 android:layout_marginTop="-40dp"
                 app:cardBackgroundColor="@color/colacero_blue_dark"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="8dp">
+                app:cardElevation="8dp"
+                android:visibility="gone">
 
                 <RelativeLayout
                     android:layout_width="match_parent"
@@ -163,6 +164,57 @@
                 </RelativeLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Layout Modo Offline -->
+            <LinearLayout
+                android:id="@+id/layoutOffline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:src="@android:drawable/stat_sys_warning"
+                    app:tint="#9CA3AF"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Modo Offline"
+                    android:textColor="#1A1A2E"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:paddingHorizontal="32dp"
+                    android:text="Sin conexión. Tu turno activo sigue visible gracias al caché local."
+                    android:textColor="#6B7280"
+                    android:gravity="center"
+                    android:textSize="14sp" />
+                    
+                <Button
+                    android:id="@+id/btnReintentarOffline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Reintentar conexión"
+                    android:backgroundTint="#1A56DB"
+                    app:cornerRadius="8dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutContenidoOnline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
             <!-- Categorías -->
             <TextView
                 android:layout_width="wrap_content"
@@ -220,6 +272,27 @@
                     android:textStyle="bold" />
             </RelativeLayout>
 
+            <!-- RecyclerView Accesos Rápidos -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvAccesosRapidos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:clipToPadding="false"
+                android:paddingHorizontal="24dp"
+                android:visibility="gone" />
+                
+            <TextView
+                android:id="@+id/tvSinAccesos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="12dp"
+                android:text="Aún no has realizado trámites recientes"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:visibility="visible" />
+
             <!-- Contenedor dinámico para Sucursales -->
             <FrameLayout
                 android:layout_width="match_parent"
@@ -269,6 +342,8 @@
                 </LinearLayout>
             </FrameLayout>
 
+            </LinearLayout>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
@@ -314,6 +389,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/btnNavMapa"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -341,6 +417,7 @@
             </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/btnNavHistorial"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"

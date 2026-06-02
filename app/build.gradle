@@ -75,6 +75,9 @@ dependencies {
 
     // Google Maps
     implementation 'com.google.android.gms:play-services-maps:18.2.0'
+    
+    // OSMDroid (Mapas Gratis)
+    implementation 'org.osmdroid:osmdroid-android:6.1.18'
 
     // SwipeRefreshLayout para EmpleadoDashboardActivity
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
