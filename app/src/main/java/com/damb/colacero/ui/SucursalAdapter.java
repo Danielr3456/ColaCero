@@ -43,6 +43,7 @@ public class SucursalAdapter extends RecyclerView.Adapter<SucursalAdapter.Sucurs
     }
 
     private final List<Sucursal>          sucursales = new ArrayList<>();
+    private final List<Sucursal> sucursalesOriginales = new ArrayList<>();
     private final OnSucursalClickListener listener;
 
     public SucursalAdapter(OnSucursalClickListener listener) {
@@ -51,8 +52,15 @@ public class SucursalAdapter extends RecyclerView.Adapter<SucursalAdapter.Sucurs
 
     /** Actualiza la lista completa y notifica al RecyclerView. */
     public void setSucursales(List<Sucursal> nuevaLista) {
+
         sucursales.clear();
-        if (nuevaLista != null) sucursales.addAll(nuevaLista);
+        sucursalesOriginales.clear();
+
+        if (nuevaLista != null) {
+            sucursales.addAll(nuevaLista);
+            sucursalesOriginales.addAll(nuevaLista);
+        }
+
         notifyDataSetChanged();
     }
 
@@ -116,5 +124,32 @@ public class SucursalAdapter extends RecyclerView.Adapter<SucursalAdapter.Sucurs
             tvMeta        = itemView.findViewById(R.id.tvMetaTramite);
             btnTurno      = itemView.findViewById(R.id.btnPedirTurno);
         }
+    }
+
+    public void filtrar(String texto) {
+
+        sucursales.clear();
+
+        if (texto == null || texto.trim().isEmpty()) {
+
+            sucursales.addAll(sucursalesOriginales);
+
+        } else {
+
+            texto = texto.toLowerCase();
+
+            for (Sucursal sucursal : sucursalesOriginales) {
+
+                if (sucursal.getNombre() != null &&
+                        sucursal.getNombre()
+                                .toLowerCase()
+                                .contains(texto)) {
+
+                    sucursales.add(sucursal);
+                }
+            }
+        }
+
+        notifyDataSetChanged();
     }
 }

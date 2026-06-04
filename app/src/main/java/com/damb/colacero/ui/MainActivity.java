@@ -9,6 +9,10 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -56,6 +60,7 @@ public class MainActivity extends AppCompatActivity
 
     private ImageButton btnLogout;
     private TextView      tvSaludo;
+    private EditText etBuscarSucursal;
 
     // Accesos Rápidos
     private RecyclerView rvAccesosRapidos;
@@ -139,6 +144,7 @@ public class MainActivity extends AppCompatActivity
         tvError       = findViewById(R.id.tvError);        // añadir en activity_main.xml
         btnReintentar = findViewById(R.id.btnReintentar);  // añadir en activity_main.xml
         tvSaludo      = findViewById(R.id.tvSaludo);
+        etBuscarSucursal = findViewById(R.id.etBuscarSucursal);
 
         rvAccesosRapidos = findViewById(R.id.rvAccesosRapidos);
         tvSinAccesos = findViewById(R.id.tvSinAccesos);
@@ -322,6 +328,34 @@ public class MainActivity extends AppCompatActivity
             sincronizarTurnoActivo();
             viewModel.cargarSucursales();
         });
+
+        etBuscarSucursal.addTextChangedListener(
+                new TextWatcher() {
+
+                    @Override
+                    public void beforeTextChanged(
+                            CharSequence s,
+                            int start,
+                            int count,
+                            int after) {
+                    }
+
+                    @Override
+                    public void onTextChanged(
+                            CharSequence s,
+                            int start,
+                            int before,
+                            int count) {
+
+                        adapter.filtrar(s.toString());
+
+                    }
+
+                    @Override
+                    public void afterTextChanged(
+                            Editable s) {
+                    }
+                });
     }
 
     private void cargarAccesosRapidos() {

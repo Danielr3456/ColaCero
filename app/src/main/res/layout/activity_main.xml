@@ -79,13 +79,14 @@
                             android:src="@android:drawable/ic_menu_search"
                             app:tint="@color/text_hint" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <EditText
+                            android:id="@+id/etBuscarSucursal"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
-                            android:text="Buscar institución o sucursal..."
-                            android:textColor="@color/text_hint"
-                            android:textSize="16sp" />
+                            android:background="@android:color/transparent"
+                            android:hint="Buscar institución o sucursal..."
+                            android:singleLine="true"/>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </RelativeLayout>
@@ -214,37 +215,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
-
-            <!-- Categorías -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="24dp"
-                android:text="Categorías"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="24dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <View android:layout_width="56dp" android:layout_height="24dp" android:background="@drawable/bg_badge_abierta" android:backgroundTint="@color/colacero_blue" android:layout_marginEnd="10dp"/>
-                    <View android:layout_width="56dp" android:layout_height="24dp" android:background="@drawable/bg_badge_abierta" android:backgroundTint="@color/accent_1" android:layout_marginEnd="10dp"/>
-                    <View android:layout_width="56dp" android:layout_height="24dp" android:background="@drawable/bg_badge_abierta" android:backgroundTint="@color/accent_3" android:layout_marginEnd="10dp"/>
-                    <View android:layout_width="56dp" android:layout_height="24dp" android:background="@drawable/bg_badge_abierta" android:backgroundTint="@color/accent_2" android:layout_marginEnd="10dp"/>
-                </LinearLayout>
-            </HorizontalScrollView>
 
             <!-- Accesos Rápidos -->
             <RelativeLayout
@@ -464,7 +434,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ajustes"
+                    android:text="Perfil"
                     android:textColor="@color/colacero_blue"
                     android:textSize="12sp"
                     android:textStyle="bold"/>
