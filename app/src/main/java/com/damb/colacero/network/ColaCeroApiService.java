@@ -143,4 +143,10 @@ public interface ColaCeroApiService {
     /** DELETE /empleados/:uid — elimina un empleado */
     @DELETE("empleados/{uid}")
     Call<Void> eliminarEmpleado(@Path("uid") String uid);
+
+    // H. Reportes (Admin)
+
+    /** GET /reportes/sucursal/:id_sucursal — consolidado de reportes de una sucursal */
+    @GET("reportes/sucursal/{id_sucursal}")
+    Call<com.damb.colacero.network.dto.DashboardReporteResponse> getReportesSucursal(@Path("id_sucursal") int idSucursal);
 }

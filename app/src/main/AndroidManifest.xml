@@ -66,6 +66,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.GestionReportesActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.TurnoDetalleActivity"
             android:exported="false" />
 

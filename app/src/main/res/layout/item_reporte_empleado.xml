@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Item de la lista de rendimiento de empleados en la pantalla de reportes.
+    Muestra en una fila horizontal:
+      - Nombre del empleado y la caja en la que esta asignado
+      - Cantidad de turnos que atendio hoy
+      - Tiempo promedio que tarda en atender un turno
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Fila de datos del empleado -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingVertical="10dp"
+        android:gravity="center_vertical">
+
+        <!-- Columna izquierda: nombre del empleado y caja asignada -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="3"
+            android:orientation="vertical">
+
+            <!-- Nombre completo del empleado -->
+            <TextView
+                android:id="@+id/tvNombreEmpleadoReporte"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Empleado"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <!-- Caja en la que esta fisicamente el empleado, o "Sin caja" si no tiene asignada -->
+            <TextView
+                android:id="@+id/tvCajaEmpleadoReporte"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="Caja: --"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <!-- Columna central: numero de turnos atendidos hoy por este empleado -->
+        <TextView
+            android:id="@+id/tvTurnosAtendidosReporte"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="--"
+            android:textColor="@color/colacero_blue"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:gravity="center" />
+
+        <!-- Columna derecha: tiempo promedio de atencion por turno en minutos -->
+        <TextView
+            android:id="@+id/tvTiempoPromedioReporte"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:text="-- min"
+            android:textColor="@color/warning"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:gravity="end" />
+
+    </LinearLayout>
+
+    <!-- Linea separadora entre empleados, excepto el ultimo -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/background_gray" />
+
+</LinearLayout>

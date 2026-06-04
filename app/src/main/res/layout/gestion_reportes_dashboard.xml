@@ -1,0 +1,649 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Pantalla de reportes en tiempo real para el administrador de sucursal.
+    Estructura general (de arriba hacia abajo):
+      1. Toolbar azul con boton de regreso y boton de refresco
+      2. ScrollView con el contenido completo
+         a. Cabecera de titulo y hora de ultima actualizacion
+         b. Grid de KPIs (4 metricas principales del dia)
+         c. Seccion de afluencia por tramite
+         d. Seccion de rendimiento de empleados
+         e. Seccion de estado en vivo de cajas
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_gray"
+    android:orientation="vertical">
+
+    <!-- Toolbar azul con titulo y boton de refresco manual -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/colacero_blue"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
+
+        <!-- Boton para regresar al AdminDashboard -->
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Regresar"
+            android:src="@drawable/ic_arrow_back_white" />
+
+        <!-- Titulo de la pantalla -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="Reportes en Tiempo Real"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- Boton de refresco: vuelve a llamar a todos los endpoints de reportes -->
+        <ImageButton
+            android:id="@+id/btnRefrescar"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_card_transparent"
+            android:contentDescription="Actualizar reportes"
+            android:src="@android:drawable/ic_popup_sync"
+            android:padding="8dp" />
+
+    </LinearLayout>
+
+    <!-- Indicador de carga global: visible mientras se llaman todos los endpoints -->
+    <ProgressBar
+        android:id="@+id/progressBarGlobal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:indeterminate="true"
+        android:progressTint="@color/colacero_blue"
+        android:visibility="gone" />
+
+    <!-- Contenido principal desplazable -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <!-- Cabecera con titulo de seccion y hora de ultima actualizacion -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/colacero_blue"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Estadisticas de Hoy"
+                    android:textColor="#CCffffff"
+                    android:textSize="13sp" />
+
+                <!-- Hora de la ultima actualizacion exitosa de los datos -->
+                <TextView
+                    android:id="@+id/tvUltimaActualizacion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Actualizando..."
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+            <!-- Contenedor del cuerpo principal con padding horizontal -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="20dp">
+
+                <!-- SECCION 1: KPIs del dia (cuatro metricas en dos filas de dos columnas) -->
+                <!-- Cada tarjeta tiene un color de acento distinto segun la naturaleza del dato -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Metricas del Dia"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Fila superior de KPIs: Turnos totales y Tiempo promedio de espera -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="10dp"
+                    android:baselineAligned="false">
+
+                    <!-- KPI 1: Total de turnos generados hoy (dato: total_hoy de la API) -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@color/white">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <!-- Barra de acento superior azul que identifica este KPI -->
+                            <View
+                                android:layout_width="32dp"
+                                android:layout_height="4dp"
+                                android:background="@color/colacero_blue"
+                                android:layout_marginBottom="10dp" />
+
+                            <!-- Etiqueta del KPI -->
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Turnos Generados"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <!-- Valor numerico principal del KPI -->
+                            <TextView
+                                android:id="@+id/tvKpiTurnosTotal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/colacero_blue"
+                                android:textSize="28sp"
+                                android:textStyle="bold" />
+
+                            <!-- Pie del KPI: descripcion secundaria fija -->
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="tickets del dia"
+                                android:textColor="@color/text_hint"
+                                android:textSize="11sp" />
+
+                        </LinearLayout>
+
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- KPI 2: Tiempo promedio de espera en minutos (dato: promedio_espera_minutos de la API) -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@color/white">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <!-- Barra de acento naranja: alerta moderada, tiempo de espera -->
+                            <View
+                                android:layout_width="32dp"
+                                android:layout_height="4dp"
+                                android:background="@color/warning"
+                                android:layout_marginBottom="10dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Espera Promedio"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvKpiEsperaPromedio"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="-- min"
+                                android:textColor="@color/warning"
+                                android:textSize="28sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="antes de ser atendido"
+                                android:textColor="@color/text_hint"
+                                android:textSize="11sp" />
+
+                        </LinearLayout>
+
+                    </androidx.cardview.widget.CardView>
+
+                </LinearLayout>
+
+                <!-- Fila inferior de KPIs: Turnos cancelados y Turnos actualmente en espera -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="24dp"
+                    android:baselineAligned="false">
+
+                    <!-- KPI 3: Cantidad de turnos cancelados hoy (estado = 'cancelado' en la DB) -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@color/white">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <!-- Barra de acento roja: dato critico, desercion de clientes -->
+                            <View
+                                android:layout_width="32dp"
+                                android:layout_height="4dp"
+                                android:background="@color/destructive"
+                                android:layout_marginBottom="10dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Cancelados"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvKpiCancelados"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/destructive"
+                                android:textSize="28sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="turnos no atendidos"
+                                android:textColor="@color/text_hint"
+                                android:textSize="11sp" />
+
+                        </LinearLayout>
+
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- KPI 4: Turnos actualmente en espera (estado = 'esperando' en este momento) -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@color/white">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <!-- Barra de acento verde: dato positivo, cola activa en este momento -->
+                            <View
+                                android:layout_width="32dp"
+                                android:layout_height="4dp"
+                                android:background="@color/estado_abierta"
+                                android:layout_marginBottom="10dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="En Cola Ahora"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvKpiEnEspera"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/estado_abierta"
+                                android:textSize="28sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="esperando atencion"
+                                android:textColor="@color/text_hint"
+                                android:textSize="11sp" />
+
+                        </LinearLayout>
+
+                    </androidx.cardview.widget.CardView>
+
+                </LinearLayout>
+
+                <!-- SECCION 2: Afluencia por tipo de tramite -->
+                <!-- Muestra que tramites concentran mas carga de trabajo en el dia. -->
+                <!-- Datos: campo afluencia_tramites[] de GET /api/reportes/dashboard -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Carga por Tramite"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="12dp" />
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="3dp"
+                    app:cardBackgroundColor="@color/white">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <!-- Subtitulo explicativo para el administrador -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Distribucion de turnos segun tipo de tramite"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            android:layout_marginBottom="16dp" />
+
+                        <!-- Estado de carga mientras llegan los datos de afluencia -->
+                        <ProgressBar
+                            android:id="@+id/progressTramites"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:visibility="visible" />
+
+                        <!-- Lista de tramites con barras de progreso proporcionales al total del dia. -->
+                        <!-- El Activity calcula el porcentaje de cada tramite respecto al total. -->
+                        <LinearLayout
+                            android:id="@+id/containerAfluenciaTramites"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone" />
+
+                        <!-- Mensaje que aparece si no hay datos de afluencia todavia -->
+                        <TextView
+                            android:id="@+id/tvSinDatosTramites"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:padding="16dp"
+                            android:text="Sin turnos registrados hoy"
+                            android:textColor="@color/text_hint"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+                <!-- SECCION 3: Rendimiento individual de empleados -->
+                <!-- Muestra cuantos turnos atendio cada empleado hoy y su tiempo promedio de atencion. -->
+                <!-- Calculado con COUNT(turnos) y AVG(hora_fin - hora_atencion) agrupado por atendido_por. -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rendimiento de Empleados"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="12dp" />
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="3dp"
+                    app:cardBackgroundColor="@color/white">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Turnos atendidos y tiempo promedio por ventanilla"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            android:layout_marginBottom="12dp" />
+
+                        <!-- Fila de encabezados de la tabla de empleados -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="8dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="3"
+                                android:text="Empleado"
+                                android:textColor="@color/text_hint"
+                                android:textSize="11sp"
+                                android:textAllCaps="true" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Atendidos"
+                                android:textColor="@color/text_hint"
+                                android:textSize="11sp"
+                                android:textAllCaps="true"
+                                android:gravity="center" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="2"
+                                android:text="Prom. Atenc."
+                                android:textColor="@color/text_hint"
+                                android:textSize="11sp"
+                                android:textAllCaps="true"
+                                android:gravity="end" />
+
+                        </LinearLayout>
+
+                        <!-- Linea separadora del encabezado -->
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/background_gray"
+                            android:layout_marginBottom="8dp" />
+
+                        <!-- Estado de carga de la lista de empleados -->
+                        <ProgressBar
+                            android:id="@+id/progressEmpleadosReporte"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:visibility="visible" />
+
+                        <!-- RecyclerView que lista cada fila de empleado con sus metricas del dia -->
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvRendimientoEmpleados"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false"
+                            android:visibility="gone" />
+
+                        <!-- Mensaje de estado vacio: si ningun empleado ha atendido turnos hoy -->
+                        <TextView
+                            android:id="@+id/tvSinDatosEmpleados"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:padding="16dp"
+                            android:text="Ningun empleado ha atendido turnos hoy"
+                            android:textColor="@color/text_hint"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+                <!-- SECCION 4: Estado en vivo de las cajas de la sucursal -->
+                <!-- Cada tarjeta de caja muestra si esta: atendiendo (verde), libre (azul) o inactiva (gris). -->
+                <!-- El estado se cruza entre GET /api/cajas/sucursal y GET /api/turnos/sucursal. -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Estado de Cajas"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Leyenda de colores para que el admin entienda el codigo visual de las cajas -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="12dp"
+                    android:gravity="center_vertical">
+
+                    <!-- Indicador: Atendiendo -->
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:background="@color/estado_abierta" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="12dp"
+                        android:text="Atendiendo"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <!-- Indicador: Disponible -->
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:background="@color/colacero_blue" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="12dp"
+                        android:text="Disponible"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <!-- Indicador: Inactiva -->
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:background="@color/text_hint" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="Inactiva"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+                <!-- Estado de carga de las cajas -->
+                <ProgressBar
+                    android:id="@+id/progressCajas"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="16dp"
+                    android:visibility="visible" />
+
+                <!-- Grid de tarjetas de cajas generado programaticamente desde el Activity. -->
+                <!-- Se usa un GridLayout con 2 columnas para aprovechar el espacio horizontal. -->
+                <GridLayout
+                    android:id="@+id/gridCajas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2"
+                    android:useDefaultMargins="true"
+                    android:layout_marginBottom="24dp"
+                    android:visibility="gone" />
+
+                <!-- Mensaje de estado vacio para cajas -->
+                <TextView
+                    android:id="@+id/tvSinCajas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:text="No hay cajas configuradas en esta sucursal"
+                    android:textColor="@color/text_hint"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

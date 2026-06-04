@@ -170,7 +170,10 @@ public class AdminDashboardActivity extends AppCompatActivity
                 break;
 
             case 3:
-                // TODO: Reportes
+                // Abrir la pantalla de reportes en tiempo real para la sucursal activa
+                Intent intentReportes = new Intent(this, GestionReportesActivity.class);
+                intentReportes.putExtra("id_sucursal", idSucursal);
+                startActivity(intentReportes);
                 break;
         }
     }
