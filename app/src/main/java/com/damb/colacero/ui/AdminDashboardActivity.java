@@ -96,25 +96,25 @@ public class AdminDashboardActivity extends AppCompatActivity
                 new GestionAdapter.GestionItem(
                         "Tipos de Cajas",
                         "Gestionar tipos de cajas y modulos",
-                        android.R.drawable.ic_menu_manage,
+                        R.drawable.caja_icon,
                         R.color.accent_bg_0
                 ),
                 new GestionAdapter.GestionItem(
                         "Asignacion de Tramites",
                         "Asignar letras de turnos a cajas",
-                        android.R.drawable.ic_menu_agenda,
+                        R.drawable.tramite_icon,
                         R.color.accent_bg_1
                 ),
                 new GestionAdapter.GestionItem(
                         "Gestion de Empleados",
                         "Crear, editar y asignar empleados",
-                        android.R.drawable.ic_menu_my_calendar,
+                        R.drawable.empleado_icon,
                         R.color.accent_bg_2
                 ),
                 new GestionAdapter.GestionItem(
                         "Reportes",
                         "Estadisticas y reportes generales",
-                        android.R.drawable.ic_menu_recent_history,
+                        R.drawable.reporte_icon,
                         R.color.accent_bg_3
                 )
         );
