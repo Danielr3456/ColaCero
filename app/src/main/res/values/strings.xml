@@ -26,4 +26,12 @@
     <string name="_15_min_3_en_espera">~15 min · 3 en espera</string>
     <string name="turno">Turno</string>
     <string name="ingresa_tus_credenciales_para_continuar">Ingresa tus credenciales para continuar</string>
+    <string name="notext">--</string>
+    <string name="turnos_hoy">Turnos Hoy</string>
+    <string name="empleados_activos">Empleados Activos</string>
+    <string name="tiempo_prom">Tiempo Prom.</string>
+    <string name="gestion_del_sistema">Gestion del Sistema</string>
+    <string name="panel_admin">Panel Admin</string>
+    <string name="cerrar_sesion">Cerrar sesion</string>
+    <string name="agregar">Agregar</string>
 </resources>

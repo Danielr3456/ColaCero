@@ -2,7 +2,6 @@
 <!-- Pantalla principal del panel de administracion -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background_gray"
@@ -42,7 +41,7 @@
                         android:id="@+id/tvPanelTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Panel Admin"
+                        android:text="@string/panel_admin"
                         android:textColor="@color/white"
                         android:textSize="24sp"
                         android:textStyle="bold" />
@@ -64,7 +63,7 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:background="@drawable/bg_card_transparent"
-                    android:contentDescription="Cerrar sesion"
+                    android:contentDescription="@string/cerrar_sesion"
                     android:src="@drawable/logout_white"
                     android:scaleType="center"
                     android:padding="8dp" />
@@ -76,6 +75,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal"
                 android:weightSum="3">
 
@@ -93,7 +93,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Turnos Hoy"
+                        android:text="@string/turnos_hoy"
                         android:textColor="#CCffffff"
                         android:textSize="11sp" />
 
@@ -101,7 +101,7 @@
                         android:id="@+id/tvTurnosHoy"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="147"
+                        android:text="@string/notext"
                         android:textColor="@color/white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -124,7 +124,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Empleados Activos"
+                        android:text="@string/empleados_activos"
                         android:textColor="#CCffffff"
                         android:textSize="11sp" />
 
@@ -132,7 +132,7 @@
                         android:id="@+id/tvEmpleadosActivos"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="24"
+                        android:text="@string/notext"
                         android:textColor="@color/white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -152,7 +152,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tiempo Prom."
+                        android:text="@string/tiempo_prom"
                         android:textColor="#CCffffff"
                         android:textSize="11sp" />
 
@@ -160,7 +160,7 @@
                         android:id="@+id/tvTiempoPromedio"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="18min"
+                        android:text="@string/notext"
                         android:textColor="@color/white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -184,7 +184,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gestion del Sistema"
+                android:text="@string/gestion_del_sistema"
                 android:textColor="@color/text_primary"
                 android:textSize="17sp"
                 android:textStyle="bold"

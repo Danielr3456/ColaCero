@@ -97,7 +97,7 @@
                     android:drawableStart="@android:drawable/ic_input_add"
                     android:drawablePadding="4dp"
                     android:paddingHorizontal="16dp"
-                    android:text="Agregar"
+                    android:text="@string/agregar"
                     android:textColor="@color/white"
                     android:textSize="14sp"
                     app:cornerRadius="10dp" />

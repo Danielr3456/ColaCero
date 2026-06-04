@@ -156,11 +156,17 @@ public class AdminDashboardActivity extends AppCompatActivity
                 break;
 
             case 1:
-                // TODO: Asignacion de Tramites
+                // Gestion de Tramites
+                Intent intentTramites = new Intent(this, GestionTramitesActivity.class);
+                intentTramites.putExtra("id_sucursal", idSucursal);
+                startActivity(intentTramites);
                 break;
 
             case 2:
-                // TODO: Gestion de Empleados
+                // Gestion de Empleados
+                Intent intentEmpleados = new Intent(this, GestionEmpleadosActivity.class);
+                intentEmpleados.putExtra("id_sucursal", idSucursal);
+                startActivity(intentEmpleados);
                 break;
 
             case 3:

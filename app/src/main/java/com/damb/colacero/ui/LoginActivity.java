@@ -52,6 +52,7 @@ public class LoginActivity extends AppCompatActivity {
     private GoogleSignInClient mGoogleSignInClient;
     private static final int RC_SIGN_IN = 9001;
 
+
     // ─── ViewModel ────────────────────────────────────────────────────────────
     private AuthViewModel viewModel;
 
@@ -121,7 +122,7 @@ public class LoginActivity extends AppCompatActivity {
                     
                     guardarDatosLocales(usuario);
 
-                    if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol) || "empleado".equalsIgnoreCase(rol)) {
+                    if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
                         irAAdminDashboard(usuario);
                     } else if ("empleado".equalsIgnoreCase(rol)) {
                         irAEmpleadoDashboard(usuario);
@@ -308,8 +309,10 @@ public class LoginActivity extends AppCompatActivity {
         android.content.SharedPreferences prefs = getSharedPreferences("ColaCeroPrefs", MODE_PRIVATE);
         String rol = prefs.getString("user_rol", "cliente"); // por defecto cliente
         
-        if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol) || "empleado".equalsIgnoreCase(rol)) {
+        if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
             irAAdminDashboard(null);
+        } else if ("empleado".equalsIgnoreCase(rol)) {
+            irAEmpleadoDashboard(null);
         } else {
             irAMainActivity();
         }

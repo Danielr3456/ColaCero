@@ -10,6 +10,8 @@ import com.damb.colacero.network.dto.UsuarioRequest;
 import com.damb.colacero.network.dto.UsuarioResponse;
 import com.damb.colacero.network.dto.PedirTurnoRequest;
 import com.damb.colacero.network.dto.TurnoResponse;
+import com.damb.colacero.network.dto.Empleado;
+import com.damb.colacero.network.dto.EmpleadoRequest;
 
 import java.util.List;
 
@@ -56,6 +58,18 @@ public interface ColaCeroApiService {
     /** GET /tramites — todos los tipos de trámite */
     @GET("tramites")
     Call<List<Tramite>> getTramites();
+
+    /** POST /tramites — crea un tramite y lo asocia a una sucursal y cajas */
+    @POST("tramites")
+    Call<Tramite> crearTramite(@Body Object request);
+
+    /** PUT /tramites/:id — actualiza nombre, prefijo y cajas de un tramite */
+    @PUT("tramites/{id}")
+    Call<Tramite> actualizarTramite(@Path("id") int idTramite, @Body Object request);
+
+    /** DELETE /tramites/:id — elimina un tramite */
+    @DELETE("tramites/{id}")
+    Call<Void> eliminarTramite(@Path("id") int idTramite);
 
     // D. Turnos (Cliente)
 
@@ -111,4 +125,22 @@ public interface ColaCeroApiService {
     /** DELETE /cajas/:id — elimina una caja */
     @DELETE("cajas/{id}")
     Call<Void> eliminarCaja(@Path("id") int idCaja);
+
+    // G. Empleados (Admin)
+
+    /** GET /empleados/sucursal/:id — lista empleados de la sucursal */
+    @GET("empleados/sucursal/{id}")
+    Call<List<Empleado>> getEmpleadosPorSucursal(@Path("id") int idSucursal);
+
+    /** POST /empleados — crea un empleado */
+    @POST("empleados")
+    Call<Empleado> crearEmpleado(@Body EmpleadoRequest request);
+
+    /** PUT /empleados/:uid — actualiza un empleado */
+    @PUT("empleados/{uid}")
+    Call<Empleado> actualizarEmpleado(@Path("uid") String uid, @Body EmpleadoRequest request);
+
+    /** DELETE /empleados/:uid — elimina un empleado */
+    @DELETE("empleados/{uid}")
+    Call<Void> eliminarEmpleado(@Path("uid") String uid);
 }

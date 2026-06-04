@@ -44,4 +44,8 @@ public class Caja {
     public void setId(int id)              { this.id = id; }
     public void setNombre(String nombre)   { this.nombre = nombre; }
     public void setEstado(String estado)   { this.estado = estado; }
+
+    // El Spinner usa toString() para mostrar el texto del item en la lista.
+    @Override
+    public String toString() { return nombre != null ? nombre : ""; }
 }

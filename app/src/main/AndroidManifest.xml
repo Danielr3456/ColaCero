@@ -58,6 +58,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.GestionTramitesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.GestionEmpleadosActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.TurnoDetalleActivity"
             android:exported="false" />
 

@@ -78,7 +78,7 @@ public class TramiteAdapter extends RecyclerView.Adapter<TramiteAdapter.TramiteV
 
         holder.tvMeta.setText("Prefijo: " + tramite.getPrefijo());
 
-        // ─── Colores de acento ────────────────────────────────────────────────
+        // Colores de acento
         int accentColor = ContextCompat.getColor(holder.itemView.getContext(), ACCENT_COLORS[colorIdx]);
         int accentBgColor = ContextCompat.getColor(holder.itemView.getContext(), ACCENT_BG_COLORS[colorIdx]);
 
