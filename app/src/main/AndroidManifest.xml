@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -13,75 +14,60 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ColaCero">
-
+        <activity
+            android:name=".ui.CambiarPasswordActivity"
+            android:exported="false" />
         <activity
             android:name=".activity_pantalla_publica"
             android:exported="false" />
-
         <activity
             android:name=".ui.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-
-        <!-- Se cambió de .MainActivity a .ui.MainActivity para que coincida con la ubicación real -->
+        </activity> <!-- Se cambió de .MainActivity a .ui.MainActivity para que coincida con la ubicación real -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.RegisterActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.PedirTurnoActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.MapaActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.HistorialActivity"
-            android:exported="false" />
-
-        <!-- Admin -->
+            android:exported="false" /> <!-- Admin -->
         <activity
             android:name=".ui.AdminDashboardActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.GestionCajasActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.GestionTramitesActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.GestionEmpleadosActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.GestionReportesActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.TurnoDetalleActivity"
-            android:exported="false" />
-
-        <!-- Empleado -->
+            android:exported="false" /> <!-- Empleado -->
         <activity
             android:name=".ui.EmpleadoDashboardActivity"
             android:exported="false" />
-
         <activity
             android:name=".ui.AtenderTurnoActivity"
             android:exported="false" />
-
     </application>
 
 </manifest>

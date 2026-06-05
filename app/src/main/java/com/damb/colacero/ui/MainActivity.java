@@ -225,6 +225,10 @@ public class MainActivity extends AppCompatActivity
             
             String detalle = cacheManager.getTramiteNombre() + " • " + cacheManager.getEstado();
             tvDetalleTurnoActivo.setText(detalle);
+
+            android.content.SharedPreferences prefs = getSharedPreferences("TiemposColaCero", MODE_PRIVATE);
+            long promedioEspera = prefs.getLong("promedioActual", 5);
+            tvTiempoEsperaActivo.setText("~" + promedioEspera + " min");
             
             cardTurnoActivo.setOnClickListener(v -> {
                 Intent intent = new Intent(MainActivity.this, TurnoDetalleActivity.class);

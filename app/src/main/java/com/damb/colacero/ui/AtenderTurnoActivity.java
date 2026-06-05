@@ -187,6 +187,7 @@ public class AtenderTurnoActivity extends AppCompatActivity {
                     Toast.makeText(AtenderTurnoActivity.this,
                             "Turno finalizado con éxito", Toast.LENGTH_SHORT).show();
                     cronometroHandler.removeCallbacks(cronometroRunnable);
+                    calcularYGuardarPromedio();
                     setResult(RESULT_OK);
                     finish();
                 } else {
@@ -230,5 +231,42 @@ public class AtenderTurnoActivity extends AppCompatActivity {
             } catch (ParseException ignored) { /* intenta siguiente */ }
         }
         return iso; // fallback: devuelve el string tal cual
+    }
+
+    // Cálculo de Tiempo Promedio
+    private void calcularYGuardarPromedio() {
+        // 1. Calculamos cuánto duró este turno específico
+        long finMs = System.currentTimeMillis();
+        long duracionMilisegundos = finMs - inicioMs;
+
+        // Convertimos a minutos. Si duró menos de 1 minuto, lo redondeamos a 1 para no tener promedios en 0
+        long duracionMinutos = duracionMilisegundos / 60000;
+        if (duracionMinutos == 0 && duracionMilisegundos > 0) {
+            duracionMinutos = 1;
+        }
+
+        // 2. Abrimos las preferencias locales para guardar los datos
+        android.content.SharedPreferences prefs = getSharedPreferences("TiemposColaCero", MODE_PRIVATE);
+        android.content.SharedPreferences.Editor editor = prefs.edit();
+
+        // 3. Recuperamos el historial
+        long tiempoTotalAcumulado = prefs.getLong("tiempoTotal", 0);
+        int turnosAtendidos = prefs.getInt("turnosAtendidos", 0);
+
+        // 4. Sumamos la nueva atención
+        tiempoTotalAcumulado += duracionMinutos;
+        turnosAtendidos += 1;
+
+        // 5. Calculamos el nuevo promedio (evitando división por cero por si acaso)
+        long promedioActual = 5; // Tiempo por defecto
+        if (turnosAtendidos > 0) {
+            promedioActual = tiempoTotalAcumulado / turnosAtendidos;
+        }
+
+        // 6. Guardamos los valores actualizados
+        editor.putLong("tiempoTotal", tiempoTotalAcumulado);
+        editor.putInt("turnosAtendidos", turnosAtendidos);
+        editor.putLong("promedioActual", promedioActual);
+        editor.apply();
     }
 }

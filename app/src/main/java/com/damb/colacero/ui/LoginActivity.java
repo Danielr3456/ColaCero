@@ -55,6 +55,7 @@ public class LoginActivity extends AppCompatActivity {
 
     // ─── ViewModel ────────────────────────────────────────────────────────────
     private AuthViewModel viewModel;
+    private String passwordIngresada = "";
 
     // ═══════════════════════════════════════════════════════════════════════════
     // Lifecycle
@@ -121,6 +122,13 @@ public class LoginActivity extends AppCompatActivity {
                     String rol = (usuario != null) ? usuario.getRol() : "";
                     
                     guardarDatosLocales(usuario);
+
+                    if ("password123".equals(passwordIngresada) && "empleado".equalsIgnoreCase(rol)) {
+                        Intent intent = new Intent(LoginActivity.this, CambiarPasswordActivity.class);
+                        startActivity(intent);
+                        finish();
+                        return;
+                    }
 
                     if ("admin".equalsIgnoreCase(rol) || "admin_sucursal".equalsIgnoreCase(rol)) {
                         irAAdminDashboard(usuario);
@@ -228,6 +236,7 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         ocultarTeclado();
+        passwordIngresada = password;
         viewModel.login(email, password);
     }
 
