@@ -257,6 +257,13 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
 
         @Override
         public void onPedirTurno (Tramite tramite){
+            // Validar localmente si el usuario ya cuenta con un turno activo
+            TurnoCacheManager cacheManager = new TurnoCacheManager(this);
+            if (cacheManager.hayTurnoActivo()) {
+                mostrarError("Ya tienes un turno activo en el sistema.");
+                return;
+            }
+
             if (uid == null || uid.isEmpty()) {
                 // Fallback para pruebas locales si Firebase no está activo
                 uid = "test_user_uid_123";
@@ -279,7 +286,6 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
                         TurnoResponse turno = response.body();
                         
                         // Guardar turno activo en caché local
-                        TurnoCacheManager cacheManager = new TurnoCacheManager(PedirTurnoActivity.this);
                         cacheManager.guardarTurnoActivo(turno, tramite.getNombre());
 
                         // Guardar en historial y accesos rápidos
@@ -301,7 +307,19 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
                                 tramite.getNombre()
                         );
                     } else {
-                        mostrarError("Error al registrar el turno (código " + response.code() + ").");
+                        String mensajeError = "Error al registrar el turno.";
+                        try {
+                            if (response.errorBody() != null) {
+                                String errorJson = response.errorBody().string();
+                                if (errorJson.contains("\"error\"")) {
+                                    org.json.JSONObject obj = new org.json.JSONObject(errorJson);
+                                    mensajeError = obj.getString("error");
+                                }
+                            }
+                        } catch (Exception e) {
+                            // Usar mensaje por defecto si ocurre excepcion al decodificar
+                        }
+                        mostrarError(mensajeError);
                     }
                 }
 

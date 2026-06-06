@@ -1,8 +1,15 @@
 package com.damb.colacero.network.dto;
 
+import com.google.gson.annotations.SerializedName;
+
 public class PedirTurnoRequest {
+    @SerializedName("firebase_uid")
     private String uid;
+
+    @SerializedName("id_sucursal")
     private int id_sucursal;
+
+    @SerializedName("id_tramite")
     private int id_tramite;
 
     public PedirTurnoRequest (String uid, int id_sucursal, int id_tramite) {

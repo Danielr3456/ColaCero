@@ -16,6 +16,9 @@ public class ReporteKpis {
     @SerializedName("en_espera_ahora")
     private int enEsperaAhora;
 
+    @SerializedName("empleados_activos")
+    private int empleadosActivos;
+
     public ReporteKpis() {}
 
     public int getTotalHoy() {
@@ -40,5 +43,13 @@ public class ReporteKpis {
 
     public void setEnEsperaAhora(int enEsperaAhora) {
         this.enEsperaAhora = enEsperaAhora;
+    }
+
+    public int getEmpleadosActivos() {
+        return empleadosActivos;
+    }
+
+    public void setEmpleadosActivos(int empleadosActivos) {
+        this.empleadosActivos = empleadosActivos;
     }
 }

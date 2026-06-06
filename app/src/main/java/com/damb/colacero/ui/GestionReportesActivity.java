@@ -117,8 +117,10 @@ public class GestionReportesActivity extends AppCompatActivity {
         progressCajas = findViewById(R.id.progressCajas);
         tvSinCajas = findViewById(R.id.tvSinCajas);
 
-        // Garantizar que la espera promedio permanezca estatica con el valor placeholder
-        tvKpiEsperaPromedio.setText("-- min");
+        // Cargar espera promedio inicial de SharedPreferences
+        android.content.SharedPreferences prefs = getSharedPreferences("TiemposColaCero", MODE_PRIVATE);
+        long promedio = prefs.getLong("promedioActual", 5);
+        tvKpiEsperaPromedio.setText(promedio + " min");
     }
 
     /**
@@ -202,11 +204,15 @@ public class GestionReportesActivity extends AppCompatActivity {
         String fechaActual = sdf.format(new Date());
         tvUltimaActualizacion.setText("Ultima actualizacion: " + fechaActual);
 
-        // 2. Cargar KPIs (se ignora espera promedio)
+        // 2. Cargar KPIs (se carga espera promedio de SharedPreferences)
         if (data.getKpis() != null) {
             tvKpiTurnosTotal.setText(String.valueOf(data.getKpis().getTotalHoy()));
             tvKpiCancelados.setText(String.valueOf(data.getKpis().getCanceladosHoy()));
             tvKpiEnEspera.setText(String.valueOf(data.getKpis().getEnEsperaAhora()));
+            
+            android.content.SharedPreferences prefs = getSharedPreferences("TiemposColaCero", MODE_PRIVATE);
+            long promedio = prefs.getLong("promedioActual", 5);
+            tvKpiEsperaPromedio.setText(promedio + " min");
         }
 
         // 3. Renderizar seccion Afluencia

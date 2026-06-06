@@ -26,8 +26,8 @@ public class AdminDashboardActivity extends AppCompatActivity
         implements GestionAdapter.OnGestionItemClickListener {
 
     // ID de la sucursal del admin (viene del proceso de login)
-    private int    idSucursal = 1;
-    private String nombreSucursal = "Banco Agricola - Suc. Santa Elena";
+    private int    idSucursal;
+    private String nombreSucursal;
 
     // ─── Views ────────────────────────────────────────────────────────────────
     private RecyclerView    rvGestion;
@@ -77,12 +77,48 @@ public class AdminDashboardActivity extends AppCompatActivity
 
     private void configurarDatosEstaticos() {
         tvSucursalNombre.setText(nombreSucursal);
-        tvUltimaSincronizacion.setText("Ultima sincronizacion: Hace 2 minutos");
+    }
 
-        // Estadisticas de placeholder — reemplazar con llamadas a la API
-        tvTurnosHoy.setText("147");
-        tvEmpleadosActivos.setText("24");
-        tvTiempoPromedio.setText("18min");
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargarEstadisticasReales();
+    }
+
+    /**
+     * Consulta el backend y SharedPreferences para cargar las metricas reales.
+     */
+    private void cargarEstadisticasReales() {
+        // 1. Obtener la hora actual para la sincronizacion
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
+        tvUltimaSincronizacion.setText("Ultima sincronizacion: " + sdf.format(new java.util.Date()));
+
+        // 2. Tiempo promedio guardado localmente por la atencion de los empleados
+        android.content.SharedPreferences prefs = getSharedPreferences("TiemposColaCero", MODE_PRIVATE);
+        long promedio = prefs.getLong("promedioActual", 5);
+        tvTiempoPromedio.setText(promedio + " min");
+
+        // 3. Consultar los demas KPIs (Turnos atendidos hoy y Empleados activos)
+        com.damb.colacero.repository.ReporteRepository.getInstance().getReportesSucursal(idSucursal)
+                .observe(this, resource -> {
+                    if (resource == null || resource.status != com.damb.colacero.util.Resource.Status.SUCCESS || resource.data == null) {
+                        return;
+                    }
+
+                    // Contador de empleados activos de los KPIs
+                    if (resource.data.getKpis() != null) {
+                        tvEmpleadosActivos.setText(String.valueOf(resource.data.getKpis().getEmpleadosActivos()));
+                    }
+
+                    // Sumamos los turnos atendidos por todos los empleados hoy
+                    int totalAtendidos = 0;
+                    if (resource.data.getRendimientoEmpleados() != null) {
+                        for (com.damb.colacero.network.dto.RendimientoEmpleado emp : resource.data.getRendimientoEmpleados()) {
+                            totalAtendidos += emp.getTurnosAtendidos();
+                        }
+                    }
+                    tvTurnosHoy.setText(String.valueOf(totalAtendidos));
+                });
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
