@@ -34,4 +34,15 @@
     <string name="panel_admin">Panel Admin</string>
     <string name="cerrar_sesion">Cerrar sesion</string>
     <string name="agregar">Agregar</string>
+    <string name="regresar">Regresar</string>
+    <string name="atendiendo_turno">Atendiendo turno</string>
+    <string name="turno_actual">TURNO ACTUAL</string>
+    <string name="tiempo_de_atenci_n">Tiempo de atención</string>
+    <string name="_00_00">00:00</string>
+    <string name="informaci_n_del_cliente">Información del cliente</string>
+    <string name="cliente">Cliente</string>
+    <string name="guion">—</string>
+    <string name="sucursal_atender_turno">Sucursal</string>
+    <string name="solicit_turno_atender_turno">Solicitó turno</string>
+    <string name="finalizar_atenci_n_atender_turno_activity">Finalizar atención</string>
 </resources>

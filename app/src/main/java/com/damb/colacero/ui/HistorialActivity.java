@@ -3,6 +3,7 @@ package com.damb.colacero.ui;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,13 +20,13 @@ public class HistorialActivity extends AppCompatActivity {
     private RecyclerView rvHistorial;
     private TextView tvHistorialVacio;
     private HistorialManager historialManager;
+    private ImageButton btnVolver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_historial);
-
-        Button btnVolver = findViewById(R.id.btnVolverHistorial);
+        btnVolver = findViewById(R.id.btnVolverHistorial);
         btnVolver.setOnClickListener(v -> finish());
 
         rvHistorial = findViewById(R.id.rvHistorial);
