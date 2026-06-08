@@ -70,4 +70,9 @@ public class HistorialManager {
         }
         return accesosRapidos;
     }
+
+    public void guardarHistorialCompleto(List<TurnoHistorial> lista) {
+        String json = gson.toJson(lista);
+        prefs.edit().putString(KEY_HISTORIAL, json).apply();
+    }
 }

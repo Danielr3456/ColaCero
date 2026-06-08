@@ -12,6 +12,9 @@ import com.damb.colacero.R;
 import com.damb.colacero.network.dto.TurnoHistorial;
 
 import java.util.List;
+import android.widget.ImageView;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CircleCrop;
 
 /**
  * Adaptador para mostrar los ultimos tramites realizados por el cliente
@@ -63,20 +66,35 @@ public class UltimosTramitesAdapter extends RecyclerView.Adapter<UltimosTramites
             holder.tvEstadoBadge.setBackgroundResource(R.drawable.bg_badge_abierta);
         }
 
-        // Configurar las iniciales en el circulo de la izquierda
-        String nombre = turno.getNombreSucursal();
-        if (nombre != null && !nombre.trim().isEmpty()) {
-            String iniciales = "";
-            String[] partes = nombre.trim().split("\\s+");
-            if (partes.length > 0 && !partes[0].isEmpty()) {
-                iniciales += partes[0].substring(0, 1).toUpperCase();
-            }
-            if (partes.length > 1 && !partes[1].isEmpty()) {
-                iniciales += partes[1].substring(0, 1).toUpperCase();
-            }
-            holder.tvIniciales.setText(iniciales);
+        // Configurar las iniciales o el logo en el circulo de la izquierda
+        String logoUrl = turno.getLogoUrl();
+        if (logoUrl != null && !logoUrl.isEmpty() && holder.ivLogo != null) {
+            holder.ivLogo.setVisibility(View.VISIBLE);
+            holder.tvIniciales.setVisibility(View.GONE);
+            Glide.with(holder.itemView.getContext())
+                    .load(logoUrl)
+                    .transform(new CircleCrop())
+                    .placeholder(R.drawable.bg_logo_circle)
+                    .into(holder.ivLogo);
         } else {
-            holder.tvIniciales.setText("CC");
+            if (holder.ivLogo != null) {
+                holder.ivLogo.setVisibility(View.GONE);
+            }
+            holder.tvIniciales.setVisibility(View.VISIBLE);
+            String nombre = turno.getNombreSucursal();
+            if (nombre != null && !nombre.trim().isEmpty()) {
+                String iniciales = "";
+                String[] partes = nombre.trim().split("\\s+");
+                if (partes.length > 0 && !partes[0].isEmpty()) {
+                    iniciales += partes[0].substring(0, 1).toUpperCase();
+                }
+                if (partes.length > 1 && !partes[1].isEmpty()) {
+                    iniciales += partes[1].substring(0, 1).toUpperCase();
+                }
+                holder.tvIniciales.setText(iniciales);
+            } else {
+                holder.tvIniciales.setText("CC");
+            }
         }
 
         // Configurar click
@@ -98,6 +116,7 @@ public class UltimosTramitesAdapter extends RecyclerView.Adapter<UltimosTramites
         TextView tvNombreSucursal;
         TextView tvEstadoBadge;
         TextView tvTiempoEspera;
+        ImageView ivLogo;
 
         ViewHolder(View itemView) {
             super(itemView);
@@ -106,6 +125,7 @@ public class UltimosTramitesAdapter extends RecyclerView.Adapter<UltimosTramites
             tvNombreSucursal = itemView.findViewById(R.id.tvNombreSucursal);
             tvEstadoBadge = itemView.findViewById(R.id.tvEstadoBadge);
             tvTiempoEspera = itemView.findViewById(R.id.tvTiempoEspera);
+            ivLogo = itemView.findViewById(R.id.ivLogo);
         }
     }
 }

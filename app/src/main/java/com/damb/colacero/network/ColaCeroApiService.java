@@ -95,6 +95,10 @@ public interface ColaCeroApiService {
     @GET("turnos/usuario/{uid}")
     Call<TurnoResponse> getTurnoActivoUsuario(@Path("uid") String uid);
 
+    /** GET /turnos/usuario/:uid/historial — historial completo de turnos del usuario */
+    @GET("turnos/usuario/{uid}/historial")
+    Call<List<TurnoResponse>> getHistorialUsuario(@Path("uid") String uid);
+
 
     // E. Turnos (Empleado)
 

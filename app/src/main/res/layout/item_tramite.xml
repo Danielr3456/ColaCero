@@ -38,6 +38,14 @@
                 android:text=""
                 android:textSize="20sp"
                 android:gravity="center"/>
+
+            <ImageView
+                android:id="@+id/ivIconoLogo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:contentDescription="Logo" />
         </FrameLayout>
 
         <!-- Nombre + meta info -->

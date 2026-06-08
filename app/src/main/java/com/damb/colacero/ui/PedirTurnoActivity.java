@@ -23,10 +23,13 @@ import com.damb.colacero.network.dto.PedirTurnoRequest;
 import com.damb.colacero.RetrofitClient;
 import com.damb.colacero.network.dto.Tramite;
 import com.damb.colacero.network.dto.TurnoResponse;
+import com.damb.colacero.network.dto.Sucursal;
 import com.damb.colacero.util.TurnoCacheManager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Calendar;
+import java.util.Locale;
 import com.damb.colacero.util.HistorialManager;
 import com.damb.colacero.network.dto.TurnoHistorial;
 
@@ -45,7 +48,6 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
     private TextView tvEstadoSucursal;
     private TextView tvHorario;
     private TextView tvTelefono;
-    private TextView tvRating;
     private TextView tvLogoInicial;
     private ImageView ivLogoSucursal;   // logo desde Cloudinary
 
@@ -66,6 +68,8 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
     private int idSucursal = -1;
     private String nombreSucursal = "";
     private String uid = "";
+    private String logoUrl = null;
+    private boolean turnoRegistradoConExito = false;
 
     //OVERLAY CONFIRMACION
 
@@ -91,6 +95,7 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
 
         bindViews();
         obtenerDatosDeIntent();
+        cargarDatosSucursal();
         pedirPermisoNotificaciones();
         suscribirFCM();
         configurarRecyclerView();
@@ -107,7 +112,6 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
         tvEstadoSucursal = findViewById(R.id.tvEstadoSucursal);
         tvHorario = findViewById(R.id.tvHorario);
         tvTelefono = findViewById(R.id.tvTelefono);
-        tvRating = findViewById(R.id.tvRating);
         tvLogoInicial = findViewById(R.id.tvLogoInicial);
         ivLogoSucursal = findViewById(R.id.ivLogoSucursal);
 
@@ -134,7 +138,10 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
         btnReintentar.setOnClickListener(v -> cargarTramites());
 
         // Cerrar overlay de confirmación
-        btnCerrarOverlay.setOnClickListener(v -> overlayTurno.setVisibility(View.GONE));
+        btnCerrarOverlay.setOnClickListener(v -> {
+            overlayTurno.setVisibility(View.GONE);
+            regresarAMainYLimpiarPila();
+        });
     }
 
     private void obtenerDatosDeIntent() {
@@ -170,7 +177,6 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
         if (estado != null) tvEstadoSucursal.setText(estado);
         if (horario != null) tvHorario.setText(horario);
         if (telefono != null) tvTelefono.setText(telefono);
-        if (rating != null) tvRating.setText(rating);
 
         //Badge estado
         if ("Cerrado".equalsIgnoreCase(estado)) {
@@ -193,7 +199,7 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
             }
 
             // Logo desde Cloudinary (se pasa como extra desde el Intent)
-            String logoUrl = getIntent().getStringExtra("logo_url");
+            logoUrl = getIntent().getStringExtra("logo_url");
             if (logoUrl != null && !logoUrl.isEmpty() && ivLogoSucursal != null) {
                 ivLogoSucursal.setVisibility(View.VISIBLE);
                 tvLogoInicial.setVisibility(View.GONE);
@@ -205,6 +211,90 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
 
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
             uid = (user != null) ? user.getUid() : "";
+        }
+
+        private void cargarDatosSucursal() {
+            if (idSucursal == -1) return;
+            api.getSucursalPorId(idSucursal).enqueue(new Callback<Sucursal>() {
+                @Override
+                public void onResponse(Call<Sucursal> call, Response<Sucursal> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        Sucursal s = response.body();
+                        runOnUiThread(() -> {
+                            tvNombreSucursal.setText(s.getNombre());
+                            tvDireccion.setText(s.getUbicacion());
+                            if (s.getHoraApertura() != null && s.getHoraCierre() != null) {
+                                String dias = s.getDiasAtencion() != null ? s.getDiasAtencion() : "Lun-Vie";
+                                tvHorario.setText(dias + " " + s.getHoraApertura() + "-" + s.getHoraCierre());
+                            }
+                            if (s.getTelefono() != null && !s.getTelefono().isEmpty()) {
+                                tvTelefono.setText(s.getTelefono());
+                            }
+                            
+                            // Calcular y actualizar estado
+                            String estado = calcularEstadoSucursal(s);
+                            tvEstadoSucursal.setText(estado);
+                            if ("Cerrado".equalsIgnoreCase(estado)) {
+                                tvEstadoSucursal.setBackgroundResource(R.drawable.bg_badge_cerrada);
+                            } else {
+                                tvEstadoSucursal.setBackgroundResource(R.drawable.bg_badge_abierta);
+                            }
+
+                            if (s.getLogoUrl() != null && !s.getLogoUrl().isEmpty()) {
+                                logoUrl = s.getLogoUrl();
+                                ivLogoSucursal.setVisibility(View.VISIBLE);
+                                tvLogoInicial.setVisibility(View.GONE);
+                                Glide.with(PedirTurnoActivity.this)
+                                        .load(s.getLogoUrl())
+                                        .transform(new CircleCrop())
+                                        .into(ivLogoSucursal);
+                            }
+                        });
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<Sucursal> call, Throwable t) {}
+            });
+        }
+
+        private String calcularEstadoSucursal(Sucursal s) {
+            if ("cerrado".equalsIgnoreCase(s.getEstadoSucursal())) {
+                return "Cerrado";
+            }
+            Calendar cal = Calendar.getInstance();
+            int diaSemana = cal.get(Calendar.DAY_OF_WEEK);
+            String[] diasMap = {"", "Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"};
+            String hoyAbrev = diasMap[diaSemana];
+            
+            String dias = s.getDiasAtencion() != null ? s.getDiasAtencion() : "Lun,Mar,Mie,Jue,Vie";
+            String diasClean = dias.replace("é", "e").replace("á", "a").replace("ó", "o");
+            
+            boolean atiendeHoy = diasClean.toLowerCase().contains(hoyAbrev.toLowerCase());
+            if (!atiendeHoy) {
+                return "Cerrado";
+            }
+            
+            if (s.getHoraApertura() == null || s.getHoraCierre() == null) {
+                return "Abierto"; 
+            }
+            
+            try {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm", Locale.ROOT);
+                String horaActualStr = sdf.format(cal.getTime());
+                
+                java.util.Date horaActual = sdf.parse(horaActualStr);
+                java.util.Date horaApertura = sdf.parse(s.getHoraApertura());
+                java.util.Date horaCierre = sdf.parse(s.getHoraCierre());
+                
+                if (horaActual.after(horaApertura) && horaActual.before(horaCierre)) {
+                    return "Abierto";
+                } else {
+                    return "Cerrado";
+                }
+            } catch (Exception e) {
+                return "Abierto";
+            }
         }
 
 
@@ -273,6 +363,13 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
 
         @Override
         public void onPedirTurno (Tramite tramite){
+            // Validar si la sucursal está cerrada
+            if ("Cerrado".equalsIgnoreCase(tvEstadoSucursal.getText().toString())) {
+                Toast.makeText(this, "No puedes solicitar turno en una sucursal cerrada.", Toast.LENGTH_LONG).show();
+                mostrarError("La sucursal está cerrada en este momento. No se permiten solicitudes.");
+                return;
+            }
+
             // Validar localmente si el usuario ya cuenta con un turno activo
             TurnoCacheManager cacheManager = new TurnoCacheManager(this);
             if (cacheManager.hayTurnoActivo()) {
@@ -313,9 +410,11 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
                                 tramite.getNombre(),
                                 fecha,
                                 turno.getNumeroTurno(),
-                                turno.getEstado()
+                                turno.getEstado(),
+                                logoUrl
                         );
                         historialManager.guardarTurno(turnoHistorial);
+                        turnoRegistradoConExito = true;
 
                         mostrarOverlayConfirmacion(
                                 turno.getNumeroTurno(),
@@ -366,5 +465,21 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
             tvErrorTramites.setText(mensaje);
             layoutError.setVisibility(View.VISIBLE);
             rvTramites.setVisibility(View.GONE);
+        }
+
+        @Override
+        public void onBackPressed() {
+            if (turnoRegistradoConExito) {
+                regresarAMainYLimpiarPila();
+            } else {
+                super.onBackPressed();
+            }
+        }
+
+        private void regresarAMainYLimpiarPila() {
+            android.content.Intent intent = new android.content.Intent(PedirTurnoActivity.this, MainActivity.class);
+            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
         }
     }

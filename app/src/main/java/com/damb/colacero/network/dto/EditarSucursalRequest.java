@@ -20,11 +20,19 @@ public class EditarSucursalRequest {
     @SerializedName("logo_url")
     private final String logoUrl;
 
+    @SerializedName("telefono")
+    private final String telefono;
+
+    @SerializedName("estado_sucursal")
+    private final String estadoSucursal;
+
     public EditarSucursalRequest(String horaApertura, String horaCierre,
-                                 String diasAtencion, String logoUrl) {
+                                 String diasAtencion, String logoUrl, String telefono, String estadoSucursal) {
         this.horaApertura = horaApertura;
         this.horaCierre   = horaCierre;
         this.diasAtencion = diasAtencion;
         this.logoUrl      = logoUrl;
+        this.telefono     = telefono;
+        this.estadoSucursal = estadoSucursal;
     }
 }

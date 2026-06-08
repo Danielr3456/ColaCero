@@ -10,12 +10,15 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CircleCrop;
 import com.google.android.material.card.MaterialCardView;
 import com.damb.colacero.R;
 import com.damb.colacero.network.dto.Sucursal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Adapter para el RecyclerView de sucursales en MainActivity.
@@ -88,8 +91,23 @@ public class SucursalAdapter extends RecyclerView.Adapter<SucursalAdapter.Sucurs
                 ? sucursal.getUbicacion()
                 : "Lat: " + sucursal.getLatitud() + ", Lng: " + sucursal.getLongitud());
 
-        // Ícono
-        holder.tvIcono.setText(INICIALES_COLORES[position % INICIALES_COLORES.length]);
+        // Logo desde Cloudinary si existe, sino mostrar ícono de inicial
+        String logoUrl = sucursal.getLogoUrl();
+        if (logoUrl != null && !logoUrl.isEmpty() && holder.ivIconoLogo != null) {
+            holder.ivIconoLogo.setVisibility(View.VISIBLE);
+            holder.tvIcono.setVisibility(View.GONE);
+            Glide.with(holder.itemView.getContext())
+                    .load(logoUrl)
+                    .transform(new CircleCrop())
+                    .placeholder(R.drawable.bg_logo_circle)
+                    .into(holder.ivIconoLogo);
+        } else {
+            if (holder.ivIconoLogo != null) {
+                holder.ivIconoLogo.setVisibility(View.GONE);
+            }
+            holder.tvIcono.setVisibility(View.VISIBLE);
+            holder.tvIcono.setText(INICIALES_COLORES[position % INICIALES_COLORES.length]);
+        }
 
         // ─── Colores de acento ────────────────────────────────────────────────
         int accentColor   = ContextCompat.getColor(holder.itemView.getContext(), ACCENT_COLORS[colorIdx]);
@@ -115,6 +133,7 @@ public class SucursalAdapter extends RecyclerView.Adapter<SucursalAdapter.Sucurs
         TextView tvNombre;
         TextView tvMeta;
         View     btnTurno; // View genérico para poder ocultarlo
+        android.widget.ImageView ivIconoLogo;
 
         SucursalViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -123,33 +142,27 @@ public class SucursalAdapter extends RecyclerView.Adapter<SucursalAdapter.Sucurs
             tvNombre      = itemView.findViewById(R.id.tvNombreTramite);
             tvMeta        = itemView.findViewById(R.id.tvMetaTramite);
             btnTurno      = itemView.findViewById(R.id.btnPedirTurno);
+            ivIconoLogo   = itemView.findViewById(R.id.ivIconoLogo);
         }
     }
 
     public void filtrar(String texto) {
-
         sucursales.clear();
-
         if (texto == null || texto.trim().isEmpty()) {
-
             sucursales.addAll(sucursalesOriginales);
-
         } else {
-
-            texto = texto.toLowerCase();
-
+            texto = texto.toLowerCase(Locale.ROOT).trim();
             for (Sucursal sucursal : sucursalesOriginales) {
-
-                if (sucursal.getNombre() != null &&
-                        sucursal.getNombre()
-                                .toLowerCase()
-                                .contains(texto)) {
-
+                boolean matchNombre = sucursal.getNombre() != null &&
+                        sucursal.getNombre().toLowerCase(Locale.ROOT).contains(texto);
+                boolean matchUbicacion = sucursal.getUbicacion() != null &&
+                        sucursal.getUbicacion().toLowerCase(Locale.ROOT).contains(texto);
+                
+                if (matchNombre || matchUbicacion) {
                     sucursales.add(sucursal);
                 }
             }
         }
-
         notifyDataSetChanged();
     }
 }

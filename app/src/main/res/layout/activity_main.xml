@@ -22,7 +22,7 @@
             <!-- Header Azul -->
             <RelativeLayout
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
+                android:layout_height="240dp"
                 android:background="@drawable/bg_blue_background"
                 android:padding="24dp">
 
@@ -30,6 +30,7 @@
                     android:id="@+id/tvSaludo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:text="¡Bienvenido!"
                     android:textColor="#FFFFFF"
                     android:textSize="24sp"
@@ -54,6 +55,7 @@
                     android:layout_alignParentEnd="true"
                     android:layout_marginLeft="370dp"
                     android:layout_marginEnd="0dp"
+                    android:layout_marginTop="16dp"
                     android:background="@drawable/bg_card_transparent"
                     android:contentDescription="Cerrar sesion"
                     android:scaleType="center"
@@ -87,6 +89,8 @@
                             android:layout_marginStart="12dp"
                             android:background="@android:color/transparent"
                             android:hint="Buscar institución o sucursal..."
+                            android:inputType="text"
+                            android:imeOptions="actionSearch"
                             android:singleLine="true"/>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

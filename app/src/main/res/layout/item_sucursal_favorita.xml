@@ -36,6 +36,15 @@
                 tools:text=""
                 android:textColor="#1A56DB"
                 android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivLogo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:background="@drawable/bg_logo_circle"
+                android:visibility="gone"
+                android:contentDescription="Logo" />
         </FrameLayout>
 
         <TextView

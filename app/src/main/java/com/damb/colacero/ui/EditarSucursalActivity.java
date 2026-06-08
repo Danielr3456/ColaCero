@@ -73,6 +73,8 @@ public class EditarSucursalActivity extends AppCompatActivity {
     private ChipGroup    chipGroupDias;
     private MaterialButton btnGuardar;
     private ProgressBar  progressGuardar;
+    private android.widget.EditText etTelefono;
+    private androidx.appcompat.widget.SwitchCompat switchEstadoManual;
 
     // Chips de días
     private Chip chipLun, chipMar, chipMie, chipJue, chipVie, chipSab, chipDom;
@@ -111,6 +113,8 @@ public class EditarSucursalActivity extends AppCompatActivity {
         chipGroupDias   = findViewById(R.id.chipGroupDias);
         btnGuardar      = findViewById(R.id.btnGuardar);
         progressGuardar = findViewById(R.id.progressGuardar);
+        etTelefono      = findViewById(R.id.etTelefono);
+        switchEstadoManual = findViewById(R.id.switchEstadoManual);
 
         chipLun = findViewById(R.id.chipLun);
         chipMar = findViewById(R.id.chipMar);
@@ -139,6 +143,15 @@ public class EditarSucursalActivity extends AppCompatActivity {
         // Time pickers
         tvHoraApertura.setOnClickListener(v -> mostrarTimePicker(true));
         tvHoraCierre.setOnClickListener(v -> mostrarTimePicker(false));
+
+        // Switch Estado
+        switchEstadoManual.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                switchEstadoManual.setText("Estado: Abierta (Horario automático)");
+            } else {
+                switchEstadoManual.setText("Estado: Cerrada manualmente");
+            }
+        });
 
         // Guardar
         btnGuardar.setOnClickListener(v -> guardarCambios());
@@ -200,6 +213,19 @@ public class EditarSucursalActivity extends AppCompatActivity {
         chipVie.setChecked(dias.contains("Vie"));
         chipSab.setChecked(dias.contains("Sáb") || dias.contains("Sab"));
         chipDom.setChecked(dias.contains("Dom"));
+
+        if (s.getTelefono() != null) {
+            etTelefono.setText(s.getTelefono());
+        }
+
+        // Estado
+        if ("cerrado".equalsIgnoreCase(s.getEstadoSucursal())) {
+            switchEstadoManual.setChecked(false);
+            switchEstadoManual.setText("Estado: Cerrada manualmente");
+        } else {
+            switchEstadoManual.setChecked(true);
+            switchEstadoManual.setText("Estado: Abierta (Horario automático)");
+        }
     }
 
     // ─── TimePicker ───────────────────────────────────────────────────────────
@@ -334,11 +360,16 @@ public class EditarSucursalActivity extends AppCompatActivity {
         if (chipSab.isChecked()) append(dias, "Sáb");
         if (chipDom.isChecked()) append(dias, "Dom");
 
+        String telefonoVal = etTelefono.getText().toString().trim();
+        String estadoSucursalVal = switchEstadoManual.isChecked() ? "automatico" : "cerrado";
+
         EditarSucursalRequest body = new EditarSucursalRequest(
                 horaAperturaActual,
                 horaCierreActual,
                 dias.toString(),
-                logoUrlActual
+                logoUrlActual,
+                telefonoVal,
+                estadoSucursalVal
         );
 
         ColaCeroApiService api = RetrofitClient.getInstance().getApiService();

@@ -25,6 +25,11 @@ public class Sucursal {
     @SerializedName("logo_url")
     private String logoUrl;
 
+    private String telefono;
+
+    @SerializedName("estado_sucursal")
+    private String estadoSucursal;
+
     // ─── Getters ──────────────────────────────────────────────────────────────
     public int    getId()           { return id; }
     public String getNombre()       { return nombre; }
@@ -35,4 +40,6 @@ public class Sucursal {
     public String getHoraCierre()   { return horaCierre; }
     public String getDiasAtencion() { return diasAtencion; }
     public String getLogoUrl()      { return logoUrl; }
+    public String getTelefono()     { return telefono; }
+    public String getEstadoSucursal() { return estadoSucursal; }
 }

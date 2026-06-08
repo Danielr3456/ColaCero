@@ -78,6 +78,16 @@ public class MainActivity extends AppCompatActivity {
     private TurnoCacheManager  cacheManager;
     private ColaCeroApiService api;
 
+    // Polling refresco
+    private final android.os.Handler handlerRefresco = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable runnableRefresco = new Runnable() {
+        @Override
+        public void run() {
+            sincronizarTurnoActivo();
+            handlerRefresco.postDelayed(this, 15000);
+        }
+    };
+
     // Lifecycle
 
     @Override
@@ -122,7 +132,24 @@ public class MainActivity extends AppCompatActivity {
         cargarTurnoDesdeCache();
         sincronizarTurnoActivo();
         cargarDatosUsuario();
+        sincronizarHistorialServidor();
         cargarUltimosTramites();
+
+        // Iniciar polling de actualización
+        handlerRefresco.removeCallbacks(runnableRefresco);
+        handlerRefresco.postDelayed(runnableRefresco, 15000);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handlerRefresco.removeCallbacks(runnableRefresco);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        handlerRefresco.removeCallbacks(runnableRefresco);
     }
 
     // Inicialización
@@ -229,15 +256,11 @@ public class MainActivity extends AppCompatActivity {
                             startActivity(intent);
                         });
                     } else {
-                        if (!"esperando".equalsIgnoreCase(cacheManager.getEstado())) {
-                            cacheManager.limpiarTurnoActivo();
-                        }
+                        cacheManager.limpiarTurnoActivo();
                         cargarTurnoDesdeCache();
                     }
                 } else if (response.code() == 404) {
-                    if (!"esperando".equalsIgnoreCase(cacheManager.getEstado())) {
-                        cacheManager.limpiarTurnoActivo();
-                    }
+                    cacheManager.limpiarTurnoActivo();
                     cargarTurnoDesdeCache();
                 }
             }
@@ -283,6 +306,29 @@ public class MainActivity extends AppCompatActivity {
         btnReintentarOffline.setOnClickListener(v -> {
             sincronizarTurnoActivo();
         });
+
+        // Configurar buscador
+        etBuscarSucursal.setOnClickListener(v -> {
+            String query = etBuscarSucursal.getText().toString().trim();
+            Intent intent = new Intent(MainActivity.this, BuscarSucursalActivity.class);
+            intent.putExtra("SEARCH_QUERY", query);
+            startActivity(intent);
+        });
+
+        etBuscarSucursal.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH ||
+                actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE ||
+                (event != null && event.getAction() == android.view.KeyEvent.ACTION_DOWN &&
+                 event.getKeyCode() == android.view.KeyEvent.KEYCODE_ENTER)) {
+                
+                String query = etBuscarSucursal.getText().toString().trim();
+                Intent intent = new Intent(MainActivity.this, BuscarSucursalActivity.class);
+                intent.putExtra("SEARCH_QUERY", query);
+                startActivity(intent);
+                return true;
+            }
+            return false;
+        });
     }
 
     private void cargarUltimosTramites() {
@@ -305,5 +351,60 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void sincronizarHistorialServidor() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
 
+        api.getHistorialUsuario(user.getUid()).enqueue(new Callback<List<TurnoResponse>>() {
+            @Override
+            public void onResponse(Call<List<TurnoResponse>> call, Response<List<TurnoResponse>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    java.util.ArrayList<TurnoHistorial> listaHistorial = new java.util.ArrayList<>();
+                    for (TurnoResponse tr : response.body()) {
+                        String fechaFormateada = formatFecha(tr.getHoraInicio());
+                        TurnoHistorial th = new TurnoHistorial(
+                            tr.getIdSucursal(),
+                            tr.getSucursal(),
+                            tr.getTramite(),
+                            fechaFormateada,
+                            tr.getNumeroTurno(),
+                            tr.getEstado(),
+                            tr.getLogoUrl()
+                        );
+                        listaHistorial.add(th);
+                    }
+                    historialManager.guardarHistorialCompleto(listaHistorial);
+                    cargarUltimosTramites();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<TurnoResponse>> call, Throwable t) {
+                // Silencioso
+            }
+        });
+    }
+
+    private String formatFecha(String rawDate) {
+        if (rawDate == null || rawDate.isEmpty()) return "";
+        try {
+            java.text.SimpleDateFormat parser;
+            if (rawDate.contains("T")) {
+                if (rawDate.contains("Z")) {
+                    parser = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.ROOT);
+                } else if (rawDate.contains(".")) {
+                    parser = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", java.util.Locale.ROOT);
+                } else {
+                    parser = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.ROOT);
+                }
+            } else {
+                parser = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT);
+            }
+            java.util.Date parsed = parser.parse(rawDate);
+            java.text.SimpleDateFormat formatter = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.ROOT);
+            return formatter.format(parsed);
+        } catch (Exception e) {
+            return rawDate;
+        }
+    }
 }

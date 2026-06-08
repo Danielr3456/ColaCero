@@ -10,7 +10,7 @@
     <!-- ─── Header azul ─── -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="110dp"
         android:background="@drawable/bg_blue_background"
         app:elevation="0dp">
 
@@ -25,6 +25,7 @@
                 android:id="@+id/btnBack"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:layout_marginTop="14dp"
                 android:src="@drawable/ic_arrow_back_white"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Volver" />
@@ -34,10 +35,11 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
+                android:layout_marginTop="14dp"
                 android:text="Editar Sucursal"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF" />
+                android:textColor="@color/white" />
 
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
@@ -53,6 +55,40 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="20dp">
+
+            <!-- ═══ SECCIÓN: ESTADO MANUAL ═══ -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Estado de la Sucursal"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="#1A1A2E"
+                        android:layout_marginBottom="8dp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchEstadoManual"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Estado: Abierta (Horario automático)"
+                        android:textSize="14sp"
+                        android:textColor="#4B5563"
+                        android:checked="true" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
             <!-- ═══ SECCIÓN: LOGO ═══ -->
             <androidx.cardview.widget.CardView
@@ -251,6 +287,43 @@
                         android:textSize="11sp"
                         android:textColor="#9CA3AF" />
 
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- ═══ SECCIÓN: TELÉFONO ═══ -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Número de Teléfono"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="#1A1A2E"
+                        android:layout_marginBottom="12dp" />
+
+                    <EditText
+                        android:id="@+id/etTelefono"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:hint="Ej: 2246-0000"
+                        android:textSize="15sp"
+                        android:textColor="#1A1A2E"
+                        android:background="@drawable/bg_input_field"
+                        android:paddingHorizontal="16dp"
+                        android:inputType="phone"
+                        android:singleLine="true" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
