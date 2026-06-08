@@ -48,28 +48,22 @@ import java.util.List;
  *  - Navegar a PedirTurnoActivity al hacer clic en una sucursal
  *  - Mostrar estados de carga y error
  */
-public class MainActivity extends AppCompatActivity
-        implements SucursalAdapter.OnSucursalClickListener {
+public class MainActivity extends AppCompatActivity {
 
     // Views
-    private RecyclerView  rvSucursales;
-    private ProgressBar   progressBar;
-    private LinearLayout  layoutError;
-    private TextView      tvError;
-    private Button        btnReintentar;
-
     private ImageButton btnLogout;
     private TextView      tvSaludo;
     private EditText etBuscarSucursal;
 
-    // Accesos Rápidos
-    private RecyclerView rvAccesosRapidos;
-    private TextView tvSinAccesos;
+    // Trámites Recientes
+    private RecyclerView rvUltimosTramites;
+    private TextView tvSinUltimosTramites;
     private HistorialManager historialManager;
     
     // Bottom Nav
     private LinearLayout btnNavMapa;
     private LinearLayout btnNavHistorial;
+    private LinearLayout btnNavPerfil;
 
     // Tarjeta del turno activo y Offline
     private MaterialCardView cardTurnoActivo;
@@ -80,9 +74,7 @@ public class MainActivity extends AppCompatActivity
     private View             layoutContenidoOnline;
     private Button           btnReintentarOffline;
 
-    // MVVM & API
-    private SucursalViewModel  viewModel;
-    private SucursalAdapter    adapter;
+    // Red y Caché
     private TurnoCacheManager  cacheManager;
     private ColaCeroApiService api;
 
@@ -93,14 +85,12 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        viewModel = new ViewModelProvider(this).get(SucursalViewModel.class);
         cacheManager = new TurnoCacheManager(this);
         api = RetrofitClient.getInstance().getApiService();
         historialManager = new HistorialManager(this);
 
         bindViews();
         configurarRecyclerView();
-        observarViewModel();
         configurarListeners();
         
         // Sincronizar usuario con backend por si la BD fue limpiada o se desincronizó
@@ -132,24 +122,20 @@ public class MainActivity extends AppCompatActivity
         cargarTurnoDesdeCache();
         sincronizarTurnoActivo();
         cargarDatosUsuario();
-        cargarAccesosRapidos();
+        cargarUltimosTramites();
     }
 
     // Inicialización
 
     private void bindViews() {
-        rvSucursales  = findViewById(R.id.rvSucursales);   // añadir este ID en activity_main.xml
-        progressBar   = findViewById(R.id.progressBar);    // añadir en activity_main.xml
-        layoutError   = findViewById(R.id.layoutError);    // añadir en activity_main.xml
-        tvError       = findViewById(R.id.tvError);        // añadir en activity_main.xml
-        btnReintentar = findViewById(R.id.btnReintentar);  // añadir en activity_main.xml
         tvSaludo      = findViewById(R.id.tvSaludo);
         etBuscarSucursal = findViewById(R.id.etBuscarSucursal);
 
-        rvAccesosRapidos = findViewById(R.id.rvAccesosRapidos);
-        tvSinAccesos = findViewById(R.id.tvSinAccesos);
+        rvUltimosTramites = findViewById(R.id.rvUltimosTramites);
+        tvSinUltimosTramites = findViewById(R.id.tvSinUltimosTramites);
         btnNavMapa = findViewById(R.id.btnNavMapa);
         btnNavHistorial = findViewById(R.id.btnNavHistorial);
+        btnNavPerfil = findViewById(R.id.btnNavPerfil);
 
         cardTurnoActivo       = findViewById(R.id.cardTurnoActivo);
         tvNumeroTurnoActivo   = findViewById(R.id.tvNumeroTurnoActivo);
@@ -162,12 +148,8 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void configurarRecyclerView() {
-        adapter = new SucursalAdapter(this);
-        rvSucursales.setLayoutManager(new LinearLayoutManager(this));
-        rvSucursales.setAdapter(adapter);
-        rvSucursales.setNestedScrollingEnabled(false);
-        
-        rvAccesosRapidos.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        rvUltimosTramites.setLayoutManager(new LinearLayoutManager(this));
+        rvUltimosTramites.setNestedScrollingEnabled(false);
     }
 
     private void cargarDatosUsuario() {
@@ -187,38 +169,7 @@ public class MainActivity extends AppCompatActivity
 
     // Observar ViewModel
 
-    private void observarViewModel() {
-        viewModel.sucursales.observe(this, resource -> {
-            switch (resource.status) {
-
-                case LOADING:
-                    progressBar.setVisibility(View.VISIBLE);
-                    layoutError.setVisibility(View.GONE);
-                    rvSucursales.setVisibility(View.GONE);
-                    layoutOffline.setVisibility(View.GONE);
-                    layoutContenidoOnline.setVisibility(View.VISIBLE);
-                    break;
-
-                case SUCCESS:
-                    progressBar.setVisibility(View.GONE);
-                    layoutError.setVisibility(View.GONE);
-                    rvSucursales.setVisibility(View.VISIBLE);
-                    layoutOffline.setVisibility(View.GONE);
-                    layoutContenidoOnline.setVisibility(View.VISIBLE);
-                    adapter.setSucursales(resource.data);
-                    break;
-
-                case ERROR:
-                    progressBar.setVisibility(View.GONE);
-                    rvSucursales.setVisibility(View.GONE);
-                    tvError.setText(resource.message);
-                    // Opcionalmente usar layoutOffline para errores completos
-                    layoutOffline.setVisibility(View.VISIBLE);
-                    layoutContenidoOnline.setVisibility(View.GONE);
-                    break;
-            }
-        });
-    }
+    // Observar ViewModel - Removido
 
     // ═══════════════════════════════════════════════════════════════════════════
     // Turno Activo (Offline y Red)
@@ -259,7 +210,6 @@ public class MainActivity extends AppCompatActivity
                 if (layoutOffline.getVisibility() == View.VISIBLE) {
                     layoutOffline.setVisibility(View.GONE);
                     layoutContenidoOnline.setVisibility(View.VISIBLE);
-                    viewModel.cargarSucursales(); // recargar
                 }
 
                 if (response.isSuccessful() && response.body() != null) {
@@ -304,13 +254,19 @@ public class MainActivity extends AppCompatActivity
     // Listeners
 
     private void configurarListeners() {
-        btnReintentar.setOnClickListener(v -> viewModel.cargarSucursales());
-        
         btnNavMapa.setOnClickListener(v -> {
             startActivity(new Intent(this, MapaActivity.class));
         });
         
         btnNavHistorial.setOnClickListener(v -> {
+            startActivity(new Intent(this, HistorialActivity.class));
+        });
+
+        btnNavPerfil.setOnClickListener(v -> {
+            startActivity(new Intent(this, PerfilActivity.class));
+        });
+
+        findViewById(R.id.tvVerTodoHistorial).setOnClickListener(v -> {
             startActivity(new Intent(this, HistorialActivity.class));
         });
 
@@ -326,75 +282,28 @@ public class MainActivity extends AppCompatActivity
 
         btnReintentarOffline.setOnClickListener(v -> {
             sincronizarTurnoActivo();
-            viewModel.cargarSucursales();
         });
-
-        etBuscarSucursal.addTextChangedListener(
-                new TextWatcher() {
-
-                    @Override
-                    public void beforeTextChanged(
-                            CharSequence s,
-                            int start,
-                            int count,
-                            int after) {
-                    }
-
-                    @Override
-                    public void onTextChanged(
-                            CharSequence s,
-                            int start,
-                            int before,
-                            int count) {
-
-                        adapter.filtrar(s.toString());
-
-                    }
-
-                    @Override
-                    public void afterTextChanged(
-                            Editable s) {
-                    }
-                });
     }
 
-    private void cargarAccesosRapidos() {
+    private void cargarUltimosTramites() {
         List<TurnoHistorial> recientes = historialManager.obtenerUltimosTresAccesosRapidos();
         if (recientes.isEmpty()) {
-            rvAccesosRapidos.setVisibility(View.GONE);
-            tvSinAccesos.setVisibility(View.VISIBLE);
+            rvUltimosTramites.setVisibility(View.GONE);
+            tvSinUltimosTramites.setVisibility(View.VISIBLE);
         } else {
-            rvAccesosRapidos.setVisibility(View.VISIBLE);
-            tvSinAccesos.setVisibility(View.GONE);
+            rvUltimosTramites.setVisibility(View.VISIBLE);
+            tvSinUltimosTramites.setVisibility(View.GONE);
             
-            AccesoRapidoAdapter accesosAdapter = new AccesoRapidoAdapter(recientes, turno -> {
+            UltimosTramitesAdapter ultimosAdapter = new UltimosTramitesAdapter(recientes, turno -> {
                 Intent intent = new Intent(this, PedirTurnoActivity.class);
                 intent.putExtra("id_sucursal", turno.getIdSucursal());
                 intent.putExtra("nombre_sucursal", turno.getNombreSucursal());
                 intent.putExtra("estado", "Abierta");
                 startActivity(intent);
             });
-            rvAccesosRapidos.setAdapter(accesosAdapter);
+            rvUltimosTramites.setAdapter(ultimosAdapter);
         }
     }
 
-    // Callback del Adapter → navegar a PedirTurnoActivity
 
-    @Override
-    public void onSucursalClick(Sucursal sucursal) {
-        Intent intent = new Intent(this, PedirTurnoActivity.class);
-
-        // Datos que PedirTurnoActivity necesita en su obtenerDatosDeIntent()
-        intent.putExtra("id_sucursal",     sucursal.getId());
-        intent.putExtra("nombre_sucursal", sucursal.getNombre());
-        intent.putExtra("institucion",     "ColaCero");      // TODO: vendrá del modelo cuando la API lo devuelva
-        intent.putExtra("direccion",       sucursal.getUbicacion() != null ? sucursal.getUbicacion() : "");
-        intent.putExtra("horario",         "Lun-Vie 8-17h"); // TODO: campo horario en API
-        intent.putExtra("telefono",        "");               // TODO: campo telefono en API
-        intent.putExtra("rating",          "");               // TODO: campo rating en API
-        intent.putExtra("estado",          "Abierta");        // TODO: lógica real de horario
-        intent.putExtra("tiempo_espera",   "");               // TODO: motor de estimación
-
-        startActivity(intent);
-    }
 }

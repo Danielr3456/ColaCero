@@ -130,6 +130,12 @@ public class AdminDashboardActivity extends AppCompatActivity
         // Reemplaza los iconos con tus propios drawables cuando los tengas
         List<GestionAdapter.GestionItem> items = Arrays.asList(
                 new GestionAdapter.GestionItem(
+                        "Editar Sucursal",
+                        "Horario, días y logo de tu sucursal",
+                        R.drawable.edit,
+                        R.color.accent_bg_4
+                ),
+                new GestionAdapter.GestionItem(
                         "Tipos de Cajas",
                         "Gestionar tipos de cajas y modulos",
                         R.drawable.caja_icon,
@@ -185,27 +191,34 @@ public class AdminDashboardActivity extends AppCompatActivity
     public void onItemClick(int posicion) {
         switch (posicion) {
             case 0:
+                // Editar Sucursal
+                Intent intentEditar = new Intent(this, EditarSucursalActivity.class);
+                intentEditar.putExtra("id_sucursal", idSucursal);
+                startActivity(intentEditar);
+                break;
+
+            case 1:
                 // Tipos de Cajas
                 Intent intentCajas = new Intent(this, GestionCajasActivity.class);
                 intentCajas.putExtra("id_sucursal", idSucursal);
                 startActivity(intentCajas);
                 break;
 
-            case 1:
+            case 2:
                 // Gestion de Tramites
                 Intent intentTramites = new Intent(this, GestionTramitesActivity.class);
                 intentTramites.putExtra("id_sucursal", idSucursal);
                 startActivity(intentTramites);
                 break;
 
-            case 2:
+            case 3:
                 // Gestion de Empleados
                 Intent intentEmpleados = new Intent(this, GestionEmpleadosActivity.class);
                 intentEmpleados.putExtra("id_sucursal", idSucursal);
                 startActivity(intentEmpleados);
                 break;
 
-            case 3:
+            case 4:
                 // Abrir la pantalla de reportes en tiempo real para la sucursal activa
                 Intent intentReportes = new Intent(this, GestionReportesActivity.class);
                 intentReportes.putExtra("id_sucursal", idSucursal);

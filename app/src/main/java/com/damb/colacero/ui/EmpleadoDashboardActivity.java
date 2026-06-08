@@ -323,6 +323,7 @@ public class EmpleadoDashboardActivity extends AppCompatActivity
         intent.putExtra("NUMERO_TURNO", turno.getNumeroTurno());
         intent.putExtra("TRAMITE",      turno.getTramite());
         intent.putExtra("CLIENTE",      turno.getCliente());
+        intent.putExtra("CLIENTE_FOTO_URL", turno.getClienteFotoUrl());
         intent.putExtra("SUCURSAL",     turno.getSucursal());
         intent.putExtra("HORA_INICIO",  turno.getHoraInicio());
         startActivity(intent);

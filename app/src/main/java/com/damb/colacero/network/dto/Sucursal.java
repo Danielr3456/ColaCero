@@ -1,16 +1,9 @@
 package com.damb.colacero.network.dto;
 
+import com.google.gson.annotations.SerializedName;
+
 /**
- * DTO que mapea la respuesta del endpoint GET /sucursales.
- *
- * Respuesta de la API:
- * {
- *   "id": 1,
- *   "nombre": "Sucursal Centro",
- *   "ubicacion": "San Salvador",
- *   "latitud": 13.701,
- *   "longitud": -89.203
- * }
+ * DTO que mapea la respuesta del endpoint GET /sucursales y GET /sucursales/:id.
  */
 public class Sucursal {
 
@@ -20,10 +13,26 @@ public class Sucursal {
     private double latitud;
     private double longitud;
 
+    @SerializedName("hora_apertura")
+    private String horaApertura;
+
+    @SerializedName("hora_cierre")
+    private String horaCierre;
+
+    @SerializedName("dias_atencion")
+    private String diasAtencion;
+
+    @SerializedName("logo_url")
+    private String logoUrl;
+
     // ─── Getters ──────────────────────────────────────────────────────────────
-    public int    getId()       { return id; }
-    public String getNombre()   { return nombre; }
-    public String getUbicacion(){ return ubicacion; }
-    public double getLatitud()  { return latitud; }
-    public double getLongitud() { return longitud; }
+    public int    getId()           { return id; }
+    public String getNombre()       { return nombre; }
+    public String getUbicacion()    { return ubicacion; }
+    public double getLatitud()      { return latitud; }
+    public double getLongitud()     { return longitud; }
+    public String getHoraApertura() { return horaApertura; }
+    public String getHoraCierre()   { return horaCierre; }
+    public String getDiasAtencion() { return diasAtencion; }
+    public String getLogoUrl()      { return logoUrl; }
 }

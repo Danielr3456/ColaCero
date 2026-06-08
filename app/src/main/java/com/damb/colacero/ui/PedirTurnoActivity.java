@@ -12,6 +12,8 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CircleCrop;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -45,6 +47,7 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
     private TextView tvTelefono;
     private TextView tvRating;
     private TextView tvLogoInicial;
+    private ImageView ivLogoSucursal;   // logo desde Cloudinary
 
     // VIEWS DE LA ACTIVITY LISTA
 
@@ -106,6 +109,7 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
         tvTelefono = findViewById(R.id.tvTelefono);
         tvRating = findViewById(R.id.tvRating);
         tvLogoInicial = findViewById(R.id.tvLogoInicial);
+        ivLogoSucursal = findViewById(R.id.ivLogoSucursal);
 
         // Lista
         tvCantidadTramites = findViewById(R.id.tvCantidadTramites);
@@ -187,6 +191,18 @@ public class PedirTurnoActivity extends AppCompatActivity implements TramiteAdap
                 }
                 tvLogoInicial.setText(iniciales.toString());
             }
+
+            // Logo desde Cloudinary (se pasa como extra desde el Intent)
+            String logoUrl = getIntent().getStringExtra("logo_url");
+            if (logoUrl != null && !logoUrl.isEmpty() && ivLogoSucursal != null) {
+                ivLogoSucursal.setVisibility(View.VISIBLE);
+                tvLogoInicial.setVisibility(View.GONE);
+                Glide.with(this)
+                        .load(logoUrl)
+                        .transform(new CircleCrop())
+                        .into(ivLogoSucursal);
+            }
+
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
             uid = (user != null) ? user.getUid() : "";
         }

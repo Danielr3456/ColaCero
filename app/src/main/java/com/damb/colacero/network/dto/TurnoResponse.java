@@ -55,6 +55,9 @@ public class TurnoResponse {
     private String sucursal;  // s.nombre AS sucursal
     private String tramite;   // tr.nombre AS tramite
 
+    @SerializedName(value = "cliente_foto_url", alternate = {"clienteFotoUrl"})
+    private String cliente_foto_url;
+
     //Getters
     public int     getId()           { return id; }
     public String  getNumeroTurno()  { return numero_turno; }
@@ -70,4 +73,5 @@ public class TurnoResponse {
     public String  getCliente()      { return cliente; }
     public String  getSucursal()     { return sucursal; }
     public String  getTramite()      { return tramite; }
+    public String  getClienteFotoUrl() { return cliente_foto_url; }
 }

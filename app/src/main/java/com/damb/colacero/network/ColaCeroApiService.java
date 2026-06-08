@@ -4,6 +4,7 @@ import com.damb.colacero.network.dto.AtenderSiguienteRequest;
 import com.damb.colacero.network.dto.Caja;
 import com.damb.colacero.network.dto.CajaRequest;
 import com.damb.colacero.network.dto.CancelarTurnoRequest;
+import com.damb.colacero.network.dto.EditarSucursalRequest;
 import com.damb.colacero.network.dto.Sucursal;
 import com.damb.colacero.network.dto.Tramite;
 import com.damb.colacero.network.dto.UsuarioRequest;
@@ -12,6 +13,7 @@ import com.damb.colacero.network.dto.PedirTurnoRequest;
 import com.damb.colacero.network.dto.TurnoResponse;
 import com.damb.colacero.network.dto.Empleado;
 import com.damb.colacero.network.dto.EmpleadoRequest;
+import com.damb.colacero.network.dto.ActualizarPerfilRequest;
 
 import java.util.List;
 
@@ -31,6 +33,14 @@ public interface ColaCeroApiService {
     /** GET /sucursales — lista completa para el mapa y el RecyclerView */
     @GET("sucursales")
     Call<List<Sucursal>> getSucursales();
+
+    /** GET /sucursales/:id — datos completos de una sucursal */
+    @GET("sucursales/{id}")
+    Call<Sucursal> getSucursalPorId(@Path("id") int idSucursal);
+
+    /** PUT /sucursales/:id — actualizar horario, días y logo */
+    @PUT("sucursales/{id}")
+    Call<Sucursal> actualizarSucursal(@Path("id") int idSucursal, @Body EditarSucursalRequest body);
 
     /** GET /sucursales/:id/tramites — trámites disponibles en una sucursal */
     @GET("sucursales/{id}/tramites")
@@ -52,6 +62,10 @@ public interface ColaCeroApiService {
     /** GET /usuarios/:uid — obtiene un usuario por su firebase_uid (para login) */
     @GET("usuarios/{uid}")
     Call<UsuarioResponse> getUsuarioPorUid(@Path("uid") String firebaseUid);
+
+    /** PUT /usuarios/:uid — actualiza el perfil del usuario (nombre, foto_url, limite_notificacion) */
+    @PUT("usuarios/{uid}")
+    Call<UsuarioResponse> actualizarPerfil(@Path("uid") String uid, @Body ActualizarPerfilRequest request);
 
     // C. Trámites
 

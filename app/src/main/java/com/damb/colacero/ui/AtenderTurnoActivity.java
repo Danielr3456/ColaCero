@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -14,6 +15,8 @@ import com.damb.colacero.R;
 import com.damb.colacero.RetrofitClient;
 import com.damb.colacero.network.ColaCeroApiService;
 import com.google.android.material.button.MaterialButton;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CircleCrop;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -40,6 +43,7 @@ public class AtenderTurnoActivity extends AppCompatActivity {
     public static final String EXTRA_NUMERO_TURNO = "NUMERO_TURNO";
     public static final String EXTRA_TRAMITE      = "TRAMITE";
     public static final String EXTRA_CLIENTE      = "CLIENTE";
+    public static final String EXTRA_CLIENTE_FOTO_URL = "CLIENTE_FOTO_URL";
     public static final String EXTRA_SUCURSAL     = "SUCURSAL";
     public static final String EXTRA_HORA_INICIO  = "HORA_INICIO";
 
@@ -51,6 +55,8 @@ public class AtenderTurnoActivity extends AppCompatActivity {
     private TextView       tvSucursalAtender;
     private TextView       tvHoraInicioAtender;
     private MaterialButton btnFinalizarTurno;
+    private android.view.View layoutClienteFoto;
+    private ImageView      ivClienteFoto;
 
     // Estado
     private int    turnoId;
@@ -105,6 +111,8 @@ public class AtenderTurnoActivity extends AppCompatActivity {
         tvSucursalAtender    = findViewById(R.id.tvSucursalAtender);
         tvHoraInicioAtender  = findViewById(R.id.tvHoraInicioAtender);
         btnFinalizarTurno    = findViewById(R.id.btnFinalizarTurno);
+        layoutClienteFoto    = findViewById(R.id.layoutClienteFoto);
+        ivClienteFoto        = findViewById(R.id.ivClienteFoto);
     }
 
     private void obtenerDatosDelIntent() {
@@ -114,6 +122,7 @@ public class AtenderTurnoActivity extends AppCompatActivity {
         String numeroTurno = i.getStringExtra(EXTRA_NUMERO_TURNO);
         String tramite     = i.getStringExtra(EXTRA_TRAMITE);
         String cliente     = i.getStringExtra(EXTRA_CLIENTE);
+        String clienteFotoUrl = i.getStringExtra(EXTRA_CLIENTE_FOTO_URL);
         String sucursal    = i.getStringExtra(EXTRA_SUCURSAL);
         String horaInicio  = i.getStringExtra(EXTRA_HORA_INICIO);
 
@@ -122,6 +131,17 @@ public class AtenderTurnoActivity extends AppCompatActivity {
         tvClienteAtender.setText(cliente         != null ? cliente     : "—");
         tvSucursalAtender.setText(sucursal       != null ? sucursal    : "—");
         tvHoraInicioAtender.setText(formatearHora(horaInicio));
+
+        if (clienteFotoUrl != null && !clienteFotoUrl.isEmpty()) {
+            layoutClienteFoto.setVisibility(android.view.View.VISIBLE);
+            Glide.with(this)
+                    .load(clienteFotoUrl)
+                    .transform(new CircleCrop())
+                    .placeholder(R.drawable.bg_logo_circle)
+                    .into(ivClienteFoto);
+        } else {
+            layoutClienteFoto.setVisibility(android.view.View.GONE);
+        }
     }
 
     private void configurarListeners() {

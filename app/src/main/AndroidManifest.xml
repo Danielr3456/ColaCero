@@ -68,6 +68,20 @@
         <activity
             android:name=".ui.AtenderTurnoActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.EditarSucursalActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.PerfilActivity"
+            android:exported="false" />
+        
+        <service
+            android:name=".service.ColaCeroFCMService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

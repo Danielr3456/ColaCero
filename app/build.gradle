@@ -81,4 +81,8 @@ dependencies {
 
     // SwipeRefreshLayout para EmpleadoDashboardActivity
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+
+    // Glide para cargar imágenes desde URL (logos de Cloudinary)
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
 }

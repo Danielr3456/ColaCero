@@ -21,7 +21,7 @@
     <!-- Toolbar azul con titulo y boton de refresco manual -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="100dp"
         android:background="@color/colacero_blue"
         android:gravity="center_vertical"
         android:paddingStart="4dp"

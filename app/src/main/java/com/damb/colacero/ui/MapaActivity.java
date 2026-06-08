@@ -6,12 +6,15 @@ import android.preference.PreferenceManager;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CircleCrop;
 import com.damb.colacero.R;
 import com.damb.colacero.RetrofitClient;
 import com.damb.colacero.network.ColaCeroApiService;
@@ -26,6 +29,7 @@ import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
 
 import java.util.List;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -135,21 +139,49 @@ public class MapaActivity extends AppCompatActivity {
     private void mostrarBottomSheet(Sucursal sucursal) {
         BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(this);
         View view = getLayoutInflater().inflate(R.layout.bottom_sheet_sucursal_mapa, null);
-        
-        TextView tvNombre = view.findViewById(R.id.bs_tvNombreSucursal);
-        TextView tvUbicacion = view.findViewById(R.id.bs_tvUbicacion);
-        Button btnPedirTurno = view.findViewById(R.id.bs_btnPedirTurno);
+
+        TextView tvNombre      = view.findViewById(R.id.bs_tvNombreSucursal);
+        TextView tvUbicacion   = view.findViewById(R.id.bs_tvUbicacion);
+        TextView tvLogoInicial = view.findViewById(R.id.bs_tvLogoInicial);
+        ImageView ivLogo       = view.findViewById(R.id.bs_ivLogo);
+        Button btnPedirTurno   = view.findViewById(R.id.bs_btnPedirTurno);
 
         tvNombre.setText(sucursal.getNombre());
         tvUbicacion.setText(sucursal.getUbicacion());
 
+        // Inicial del nombre como placeholder
+        if (sucursal.getNombre() != null && !sucursal.getNombre().isEmpty()) {
+            tvLogoInicial.setText(
+                String.valueOf(sucursal.getNombre().charAt(0)).toUpperCase(Locale.ROOT));
+        }
+
+        // Logo desde Cloudinary
+        String logoUrl = sucursal.getLogoUrl();
+        if (logoUrl != null && !logoUrl.isEmpty()) {
+            ivLogo.setVisibility(View.VISIBLE);
+            tvLogoInicial.setVisibility(View.GONE);
+            Glide.with(this)
+                    .load(logoUrl)
+                    .transform(new CircleCrop())
+                    .placeholder(R.drawable.bg_logo_circle)
+                    .into(ivLogo);
+        }
+
         btnPedirTurno.setOnClickListener(v -> {
             bottomSheetDialog.dismiss();
             Intent intent = new Intent(this, PedirTurnoActivity.class);
-            intent.putExtra("id_sucursal", sucursal.getId());
-            intent.putExtra("nombre_sucursal", sucursal.getNombre());
-            intent.putExtra("direccion", sucursal.getUbicacion() != null ? sucursal.getUbicacion() : "");
-            intent.putExtra("estado", "Abierta"); 
+            intent.putExtra("id_sucursal",    sucursal.getId());
+            intent.putExtra("nombre_sucursal",sucursal.getNombre());
+            intent.putExtra("direccion",      sucursal.getUbicacion() != null ? sucursal.getUbicacion() : "");
+            intent.putExtra("estado",         "Abierta");
+            // Pasar logo_url para que PedirTurnoActivity lo muestre en el header
+            if (logoUrl != null) intent.putExtra("logo_url", logoUrl);
+            // Pasar horario formateado si está disponible
+            if (sucursal.getHoraApertura() != null && sucursal.getHoraCierre() != null) {
+                String dias = sucursal.getDiasAtencion() != null ? sucursal.getDiasAtencion() : "Lun-Vie";
+                intent.putExtra("horario",
+                    dias + " " + sucursal.getHoraApertura() + "-" + sucursal.getHoraCierre());
+            }
             startActivity(intent);
         });
 
