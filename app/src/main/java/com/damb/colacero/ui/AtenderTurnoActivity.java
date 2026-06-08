@@ -4,9 +4,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -87,6 +92,20 @@ public class AtenderTurnoActivity extends AppCompatActivity {
         bindViews();
         obtenerDatosDelIntent();
         configurarListeners();
+
+        // Ajustar el bottom padding según los insets de la barra de navegación del sistema
+        View bottomButtonLayout = findViewById(R.id.layoutBottomButton);
+        if (bottomButtonLayout != null) {
+            int paddingLeft = bottomButtonLayout.getPaddingLeft();
+            int paddingTop = bottomButtonLayout.getPaddingTop();
+            int paddingRight = bottomButtonLayout.getPaddingRight();
+            int paddingBottom = bottomButtonLayout.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(bottomButtonLayout, (v, insets) -> {
+                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom + systemBars.bottom);
+                return insets;
+            });
+        }
 
         // Inicia el cronómetro
         inicioMs = System.currentTimeMillis();
