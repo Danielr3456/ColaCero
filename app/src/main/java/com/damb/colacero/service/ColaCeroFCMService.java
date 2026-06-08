@@ -5,6 +5,9 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
@@ -16,7 +19,7 @@ import com.damb.colacero.R;
 import com.damb.colacero.ui.PedirTurnoActivity;
 public class ColaCeroFCMService extends FirebaseMessagingService {
 
-    private static final String CHANNEL_ID = "colacero_turnos";
+    private static final String CHANNEL_ID = "colacero_turnos_v2";
     private static final String CHANNEL_NAME = "Turnos ColaCero";
     private static final int NOTIFICATION_ID = 1001;
 
@@ -56,12 +59,16 @@ public class ColaCeroFCMService extends FirebaseMessagingService {
         PendingIntent pendingIntent = PendingIntent.getActivity(
                 this, 0, intent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
 
+        Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle(titulo)
                 .setContentText(mensaje)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(mensaje))
                 .setAutoCancel(true)
+                .setSound(soundUri)
+                .setVibrate(new long[]{100, 200, 300, 400, 500})
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pendingIntent);
 
@@ -77,6 +84,17 @@ public class ColaCeroFCMService extends FirebaseMessagingService {
                     NotificationManager.IMPORTANCE_HIGH);
 
             canal.setDescription("Canal de notificaciones de turnos de ColaCero");
+            
+            // Configurar sonido y vibración en el canal para Android 8.0+
+            Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .build();
+            canal.setSound(soundUri, audioAttributes);
+            canal.enableVibration(true);
+            canal.setVibrationPattern(new long[]{100, 200, 300, 400, 500});
+
             manager.createNotificationChannel(canal);
         }
     }
