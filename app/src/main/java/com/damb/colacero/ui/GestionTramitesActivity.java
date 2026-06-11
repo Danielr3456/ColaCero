@@ -350,9 +350,8 @@ public class GestionTramitesActivity extends AppCompatActivity
 
     @Override
     public void onToggleEstado(Tramite tramite) {
-        // La API actual no soporta campo 'estado' en tramites.
-        // Este callback existe para cuando el backend lo implemente.
-        Toast.makeText(this, "Funcion pendiente de implementar en el backend", Toast.LENGTH_SHORT).show();
+        String nuevoEstado = "ACTIVO".equalsIgnoreCase(tramite.getEstado()) ? "INACTIVO" : "ACTIVO";
+        viewModel.cambiarEstado(tramite.getId(), nuevoEstado);
     }
 
     @Override

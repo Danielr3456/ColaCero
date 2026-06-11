@@ -76,7 +76,25 @@ public class AdminDashboardActivity extends AppCompatActivity
     }
 
     private void configurarDatosEstaticos() {
-        tvSucursalNombre.setText(nombreSucursal);
+        tvSucursalNombre.setText("Cargando...");
+        com.damb.colacero.RetrofitClient.getInstance().getApiService().getSucursalPorId(idSucursal)
+                .enqueue(new retrofit2.Callback<com.damb.colacero.network.dto.Sucursal>() {
+            @Override
+            public void onResponse(retrofit2.Call<com.damb.colacero.network.dto.Sucursal> call,
+                                   retrofit2.Response<com.damb.colacero.network.dto.Sucursal> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    String nombre = response.body().getNombre();
+                    runOnUiThread(() -> tvSucursalNombre.setText(nombre));
+                } else {
+                    runOnUiThread(() -> tvSucursalNombre.setText(nombreSucursal));
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<com.damb.colacero.network.dto.Sucursal> call, Throwable t) {
+                runOnUiThread(() -> tvSucursalNombre.setText(nombreSucursal));
+            }
+        });
     }
 
     @Override

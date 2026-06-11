@@ -154,6 +154,34 @@ public class TramiteRepository {
         return result;
     }
 
+    public LiveData<Resource<Tramite>> actualizarEstado(int idTramite, String nuevoEstado) {
+        MutableLiveData<Resource<Tramite>> result = new MutableLiveData<>();
+        result.setValue(Resource.loading());
+
+        java.util.Map<String, String> body = new java.util.HashMap<>();
+        body.put("estado", nuevoEstado);
+
+        api.actualizarEstadoTramite(idTramite, body).enqueue(new Callback<Tramite>() {
+            @Override
+            public void onResponse(Call<Tramite> call, Response<Tramite> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    result.setValue(Resource.success(response.body()));
+                } else {
+                    result.setValue(Resource.error(
+                            "Error al cambiar estado de tramite (codigo " + response.code() + ")."
+                    ));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Tramite> call, Throwable t) {
+                result.setValue(Resource.error("Sin conexion: " + t.getMessage()));
+            }
+        });
+
+        return result;
+    }
+
     // Clase interna que representa el body del POST y PUT de tramites.
     // El backend espera: { nombre, prefijo, id_sucursal, cajas: [id1, id2, ...] }
 

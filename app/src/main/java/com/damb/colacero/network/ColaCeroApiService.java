@@ -85,6 +85,10 @@ public interface ColaCeroApiService {
     @DELETE("tramites/{id}")
     Call<Void> eliminarTramite(@Path("id") int idTramite);
 
+    /** PATCH /tramites/:id/estado — actualiza el estado de un tramite */
+    @retrofit2.http.PATCH("tramites/{id}/estado")
+    Call<Tramite> actualizarEstadoTramite(@Path("id") int idTramite, @Body java.util.Map<String, String> body);
+
     // D. Turnos (Cliente)
 
     /** POST /turnos — genera un turno para el cliente */

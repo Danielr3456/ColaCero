@@ -200,7 +200,7 @@
                     android:layout_height="48dp"
                     android:background="@drawable/bg_input_field"
                     android:hint="Numero de caja"
-                    android:inputType="number"
+                    android:inputType="text"
                     android:maxLines="1"
                     android:paddingHorizontal="14dp"
                     android:textColor="@color/text_primary"

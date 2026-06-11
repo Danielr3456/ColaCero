@@ -90,11 +90,25 @@ public class ItemTramiteAdapter extends RecyclerView.Adapter<ItemTramiteAdapter.
             // el prefijo como info secundaria igual que TramiteAdapter.
             tvIdTramite.setText("Prefijo: " + tramite.getPrefijo() + "  •  ID: " + tramite.getId());
 
-            // Badge de estado
-            // La API actual no devuelve un campo 'estado' para trámites.
-            // Se muestra "Activo" por defecto hasta que el backend lo soporte.
-            tvBadgeEstado.setText("Activo");
-            tvBadgeEstado.setBackgroundResource(R.drawable.bg_badge_activa);
+            // Badge de estado y botón toggle
+            boolean activo = "ACTIVO".equalsIgnoreCase(tramite.getEstado());
+            if (activo) {
+                tvBadgeEstado.setText("Activo");
+                tvBadgeEstado.setBackgroundResource(R.drawable.bg_badge_activa);
+                tvBadgeEstado.setTextColor(android.graphics.Color.parseColor("#16A34A"));
+                btnToggleEstado.setBackgroundResource(R.drawable.bg_btn_desactivar);
+                btnToggleEstado.setImageResource(R.drawable.x);
+            } else {
+                tvBadgeEstado.setText("Inactivo");
+                tvBadgeEstado.setBackgroundResource(R.drawable.bg_badge_inactiva);
+                tvBadgeEstado.setTextColor(android.graphics.Color.parseColor("#9CA3AF"));
+                btnToggleEstado.setBackgroundResource(R.drawable.bg_btn_activar);
+                btnToggleEstado.setImageResource(android.R.drawable.ic_input_add);
+            }
+
+            // Alpha de opacidad
+            tvNombreTramite.setAlpha(activo ? 1.0f : 0.5f);
+            tvIdTramite.setAlpha(activo ? 1.0f : 0.5f);
 
             // Botones de acción
             btnToggleEstado.setOnClickListener(v -> listener.onToggleEstado(tramite));

@@ -26,11 +26,29 @@
                 android:background="@drawable/bg_blue_background"
                 android:padding="24dp">
 
+                <!-- Botón de Logout declarado antes para permitir referencias de layout -->
+                <ImageButton
+                    android:id="@+id/btnLogout"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_marginEnd="0dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_card_transparent"
+                    android:contentDescription="Cerrar sesion"
+                    android:scaleType="center"
+                    android:src="@drawable/logout_white" />
+
+                <!-- Saludo restringido al inicio del botón logout para evitar sobreposición -->
                 <TextView
                     android:id="@+id/tvSaludo"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_toStartOf="@id/btnLogout"
+                    android:layout_marginEnd="12dp"
                     android:layout_marginTop="12dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="¡Bienvenido!"
                     android:textColor="#FFFFFF"
                     android:textSize="24sp"
@@ -45,21 +63,6 @@
                     android:text="¿A dónde vas hoy?"
                     android:textColor="#CCE0FF"
                     android:textSize="16sp" />
-
-                <!-- Barra de Búsqueda -->
-
-                <ImageButton
-                    android:id="@+id/btnLogout"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_alignParentEnd="true"
-                    android:layout_marginLeft="370dp"
-                    android:layout_marginEnd="0dp"
-                    android:layout_marginTop="16dp"
-                    android:background="@drawable/bg_card_transparent"
-                    android:contentDescription="Cerrar sesion"
-                    android:scaleType="center"
-                    android:src="@drawable/logout_white" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"

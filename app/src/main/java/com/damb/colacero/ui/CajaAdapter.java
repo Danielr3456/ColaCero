@@ -100,15 +100,19 @@ public class CajaAdapter extends RecyclerView.Adapter<CajaAdapter.CajaViewHolder
 
             boolean activa = "ACTIVA".equalsIgnoreCase(caja.getEstado());
 
-            // Badge de estado
+            // Badge de estado y botón toggle
             if (activa) {
                 tvBadgeEstado.setText("Activa");
                 tvBadgeEstado.setBackgroundResource(R.drawable.bg_badge_activa);
                 tvBadgeEstado.setTextColor(Color.parseColor("#16A34A"));
+                btnToggleEstado.setBackgroundResource(R.drawable.bg_btn_desactivar);
+                btnToggleEstado.setImageResource(R.drawable.x);
             } else {
                 tvBadgeEstado.setText("Inactiva");
                 tvBadgeEstado.setBackgroundResource(R.drawable.bg_badge_inactiva);
                 tvBadgeEstado.setTextColor(Color.parseColor("#9CA3AF"));
+                btnToggleEstado.setBackgroundResource(R.drawable.bg_btn_activar);
+                btnToggleEstado.setImageResource(android.R.drawable.ic_input_add);
             }
 
             // Texto del nombre en gris cuando esta inactiva

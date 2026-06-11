@@ -90,6 +90,10 @@ public class TramiteViewModel extends ViewModel {
     }
 
     // Elimina un tramite por su ID.
+    public void cambiarEstado(int idTramite, String nuevoEstado) {
+        _opTramite.setValue(tramiteRepo.actualizarEstado(idTramite, nuevoEstado));
+    }
+
     public void eliminarTramite(int idTramite) {
         _opEliminar.setValue(tramiteRepo.eliminarTramite(idTramite));
     }
