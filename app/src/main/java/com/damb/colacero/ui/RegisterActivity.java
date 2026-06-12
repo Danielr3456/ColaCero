@@ -75,9 +75,9 @@ public class RegisterActivity extends AppCompatActivity {
                     break;
 
                 case SUCCESS:
-                    // Registro exitoso → ir directo a MainActivity
+                    // Registro exitoso → ir a EmailVerificationActivity
                     mostrarCargando(false);
-                    irAMainActivity();
+                    irAEmailVerificationActivity();
                     break;
 
                 case ERROR:
@@ -146,8 +146,8 @@ public class RegisterActivity extends AppCompatActivity {
     // Navegación
     // ═══════════════════════════════════════════════════════════════════════════
 
-    private void irAMainActivity() {
-        Intent intent = new Intent(this, MainActivity.class);
+    private void irAEmailVerificationActivity() {
+        Intent intent = new Intent(this, EmailVerificationActivity.class);
         // Limpia todo el backstack: Login → Register desaparecen
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

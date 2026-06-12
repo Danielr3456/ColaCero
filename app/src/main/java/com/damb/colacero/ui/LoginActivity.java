@@ -69,6 +69,14 @@ public class LoginActivity extends AppCompatActivity {
 
         // Si ya hay sesión activa, saltar directo a la pantalla correspondiente
         if (viewModel.haySessionActiva()) {
+            com.google.firebase.auth.FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+            if (user != null && !user.isEmailVerified()) {
+                Intent intent = new Intent(this, EmailVerificationActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+                return;
+            }
             redirigirSegunCache();
             return;
         }
